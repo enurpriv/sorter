@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Sorter</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2a2350">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root { --tekst: #fff; --knapp: rgba(255,255,255,.18); }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--tekst);
+         background: #2a2350; transition: background 1.2s; user-select: none; -webkit-user-select: none; }
+  #himmel { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+  #app { position: relative; z-index: 1; display: flex; flex-direction: column; height: 100dvh;
+         max-width: 1000px; margin: 0 auto; padding: env(safe-area-inset-top) 10px env(safe-area-inset-bottom); }
+  header { display: flex; align-items: center; gap: 10px; padding: 10px 4px 2px; }
+  .tittel { font-weight: 800; font-size: 1.25rem; white-space: nowrap; }
+  .info { flex: 1; text-align: right; font-size: .95rem; opacity: .92; line-height: 1.2; }
+  .info b { font-size: 1.05rem; }
+  .ikonknapp { border: none; background: var(--knapp); color: var(--tekst); font-size: 1.3rem;
+               width: 44px; height: 44px; border-radius: 14px; cursor: pointer; flex: none; }
+  #modusKnapp { width: auto; padding: 0 12px; font-size: 1rem; font-weight: 700; }
+  #melding { text-align: center; font-size: .98rem; min-height: 2.6em; padding: 4px 10px 0;
+             opacity: .95; transition: opacity .6s; line-height: 1.3; }
+  #brettboks { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; }
+  #brett { touch-action: none; display: block; cursor: pointer; }
+  nav { display: flex; gap: 8px; justify-content: center; padding: 6px 0 12px; }
+  nav button { flex: 1; min-width: 0; max-width: 150px; padding: 12px 4px; border-radius: 14px; border: none;
+               background: var(--knapp); color: var(--tekst); font-size: .98rem; font-weight: 600; cursor: pointer;
+               backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); white-space: nowrap; }
+  nav button:disabled { opacity: .35; cursor: default; }
+  nav button:active:not(:disabled), .ikonknapp:active { transform: scale(.95); }
+  .lag { position: fixed; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center;
+         background: rgba(0,0,0,.45); padding: 16px; }
+  .skjult { display: none !important; }
+  .kort { background: #fffdf7; color: #222; border-radius: 22px; padding: 22px 20px; max-width: 430px; width: 100%;
+          max-height: 90dvh; overflow: auto; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,.4);
+          animation: inn .45s cubic-bezier(.2,1.4,.4,1); }
+  @keyframes inn { from { transform: scale(.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .kort h2 { margin: 4px 0 8px; font-size: 1.5rem; }
+  .kort h3 { margin: 18px 0 6px; font-size: 1.05rem; }
+  .kort p { margin: 6px 0; line-height: 1.45; }
+  .kort .stor { font-size: 3.2rem; line-height: 1; }
+  .kort .liten { font-size: .9rem; color: #666; }
+  .kort button { display: block; width: 100%; margin: 8px 0 0; padding: 13px; border: none; border-radius: 14px;
+                 font-size: 1.05rem; font-weight: 700; background: #ffd23f; color: #3a2a00; cursor: pointer; }
+  .kort button.sek { background: #ece8df; color: #333; font-weight: 600; }
+  .kort button:disabled { opacity: .4; cursor: default; }
+  .rad { display: flex; gap: 8px; }
+  .rad button { flex: 1; }
+  .kort button.valgt { background: #ffd23f; color: #3a2a00; outline: 3px solid #e0a800; }
+  .moduser { display: flex; gap: 12px; margin: 12px 0 4px; }
+  .moduser button { flex: 1; margin: 0; padding: 16px 8px; font-size: 1.1rem; line-height: 1.3; }
+  .moduser button span { display: block; font-size: 2.4rem; }
+  .hjelp { text-align: left; }
+  .hjelp p { display: flex; gap: 10px; }
+  .hjelp p span:first-child { font-size: 1.4rem; flex: none; width: 1.8rem; text-align: center; }
+  .nivaaer { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 6px; max-height: 200px;
+             overflow: auto; padding: 2px; }
+  .nivaaer button { margin: 0; padding: 8px 2px; font-size: .95rem; background: #ece8df; color: #333; }
+  .nivaaer button.her { background: #ffd23f; color: #3a2a00; }
+</style>
+</head>
+<body>
+<canvas id="himmel"></canvas>
+<div id="app">
+  <header>
+    <button class="ikonknapp" id="modusKnapp" title="Bytt mellom flasker og muttere">🧪 Flasker</button>
+    <div class="info"><b id="nivaa">Nivå 1</b><br><span id="tema">Solskinn</span></div>
+    <button class="ikonknapp" id="menyKnapp" aria-label="Meny">☰</button>
+  </header>
+  <div id="melding"></div>
+  <div id="brettboks"><canvas id="brett"></canvas></div>
+  <nav>
+    <button id="angre" title="Angre siste trekk">↶ Angre</button>
+    <button id="omstart" title="Start dette brettet på nytt">⟲ På nytt</button>
+    <button id="hintKnapp" title="Vis et lurt trekk">💡 Hint</button>
+    <button id="ekstra" title="Få en ekstra tom flaske (én gang per brett)">➕ Flaske</button>
+  </nav>
+</div>
+
+<!-- Velkommen: velg spill -->
+<div id="start" class="lag skjult">
+  <div class="kort">
+    <div class="stor">🧪🔩</div>
+    <h2>Sorter</h2>
+    <p>Sorter fargene så hver flaske eller bolt får bare én farge. Ingen klokke, bare ro.</p>
+    <div class="moduser">
+      <button id="velgFlasker"><span>🧪</span>Flasker</button>
+      <button id="velgMuttere" class="sek"><span>🔩</span>Muttere</button>
+    </div>
+    <p class="liten">Du kan bytte når du vil med knappen øverst til venstre.</p>
+  </div>
+</div>
+
+<!-- Når brettet er løst -->
+<div id="vinn" class="lag skjult">
+  <div class="kort">
+    <div class="stor" id="vinnIkon">🎉</div>
+    <h2 id="vinnTittel">Ferdig sortert!</h2>
+    <p id="vinnTekst"></p>
+    <p class="liten" id="vinnStat"></p>
+    <button id="neste">Neste nivå ▶</button>
+    <button id="enTil" class="sek">Et nytt brett på dette nivået</button>
+    <button id="seBrett" class="sek">Se på brettet</button>
+  </div>
+</div>
+
+<!-- Meny -->
+<div id="meny" class="lag skjult">
+  <div class="kort">
+    <h2>Meny</h2>
+    <div class="rad">
+      <button id="mFlasker" class="sek">🧪 Flasker</button>
+      <button id="mMuttere" class="sek">🔩 Muttere</button>
+    </div>
+    <h3>Nivå</h3>
+    <p class="liten" id="mNivaaTekst"></p>
+    <div class="rad">
+      <button id="mTilbake3" class="sek">⏪ 3 tilbake</button>
+      <button id="mTilbake1" class="sek">◀ 1 tilbake</button>
+      <button id="mFrem1" class="sek">1 fram ▶</button>
+    </div>
+    <button id="mNyttBrett" class="sek">🔀 Et nytt brett på dette nivået</button>
+    <h3>Velg nivå</h3>
+    <div id="nivaaListe" class="nivaaer"></div>
+    <h3>Nytt spill</h3>
+    <p class="liten">Lager helt nye brett på alle nivåer.</p>
+    <button id="mNyFra1" class="sek">Nye brett fra nivå 1</button>
+    <button id="mNyHer" class="sek">Nye brett, bli på nivå <span id="mHerNr">1</span></button>
+    <h3>Innstillinger</h3>
+    <button id="mLyd" class="sek">🔊 Lyd: på</button>
+    <button id="mTegn" class="sek">🔣 Tegn på fargene: av</button>
+    <button id="mHjelp" class="sek">❓ Slik spiller du</button>
+    <button id="mLukk">Lukk</button>
+  </div>
+</div>
+
+<!-- Hjelp -->
+<div id="hjelp" class="lag skjult">
+  <div class="kort hjelp">
+    <h2 style="text-align:center">Slik spiller du</h2>
+    <p><span>👆</span><span>Trykk på en flaske (eller bolt) for å løfte den. Trykk så der du vil helle (eller skru) fargen.</span></p>
+    <p><span>🎨</span><span>Du kan bare legge en farge oppå den samme fargen, eller i en tom flaske. Det er plass til fire i hver.</span></p>
+    <p><span>✅</span><span>Når alle flaskene har bare én farge, er brettet løst. Fulle flasker får kork.</span></p>
+    <p><span>↶</span><span>«Angre» tar tilbake siste trekk, så mange ganger du vil. «På nytt» starter brettet fra begynnelsen.</span></p>
+    <p><span>💡</span><span>«Hint» viser et lurt trekk. «➕» gir deg én ekstra tom flaske per brett.</span></p>
+    <p><span>🔩</span><span>Muttere fungerer akkurat likt, bare med fargede muttere på bolter.</span></p>
+    <p><span>🌿</span><span>Alle brett kan løses. Ingen klokke og ingen hast. Hvert 5. nivå etter 10 er en rolig pustepause.</span></p>
+    <p><span>⏪</span><span>I menyen kan du gå tilbake 1 eller 3 nivåer, velge nivå, eller starte på nytt med helt nye brett.</span></p>
+    <button id="hjelpLukk">Skjønner!</button>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* =====================================================================
+   SORTER – et rolig sorteringsspill med to varianter:
+   🧪 Flasker: hell farget væske mellom flasker.
+   🔩 Muttere: skru fargede muttere mellom bolter.
+   Reglene er de samme: en farge kan bare legges oppå samme farge
+   eller i en tom flaske. Maskinen blander brettene selv og løser
+   hvert brett før du får det, så alle brett kan alltid løses.
+   ===================================================================== */
+
+// ===LOGIKK START===
+// ---------- Tilfeldige tall som kan gjentas (samme frø = samme brett) ----------
+function lagRng(frø) {
+  let a = frø >>> 0;
+  return function () {
+    a = (a + 0x6D2B79F5) >>> 0; let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function hash(...deler) {
+  let h = 2166136261 >>> 0; const s = deler.join('|');
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+
+// ---------- Reglene ----------
+const KAP = 4;                       // hvor mye det er plass til i hver flaske / på hver bolt
+function toppLengde(t) {             // hvor mange like farger som ligger øverst
+  if (!t.length) return 0;
+  const c = t[t.length - 1]; let k = 1;
+  while (k < t.length && t[t.length - 1 - k] === c) k++;
+  return k;
+}
+function ferdigRor(t) { return t.length === KAP && toppLengde(t) === KAP; }
+function ensfarget(t) { return t.length > 0 && toppLengde(t) === t.length; }
+// Hvor mye som kan helles fra «fra» til «til» (0 = ikke lov)
+function kanHelle(fra, til) {
+  if (!fra.length || til.length >= KAP || ferdigRor(fra)) return 0;
+  if (til.length && til[til.length - 1] !== fra[fra.length - 1]) return 0;
+  return Math.min(toppLengde(fra), KAP - til.length);
+}
+function løst(rør) { return rør.every(t => t.length === 0 || ferdigRor(t)); }
+function nyttigeTrekk(rør) {          // trekk som faktisk endrer noe
+  const ut = [];
+  for (let i = 0; i < rør.length; i++) for (let j = 0; j < rør.length; j++) {
+    if (i === j) continue; const n = kanHelle(rør[i], rør[j]);
+    if (!n) continue;
+    if (!rør[j].length && ensfarget(rør[i])) continue;   // å flytte en ensfarget flaske til en tom gir ingenting
+    ut.push([i, j, n]);
+  }
+  return ut;
+}
+
+// ---------- Maskinen som løser brettet (brukes til å sjekke brett og gi hint) ----------
+function nøkkel(rør) { return rør.map(t => t.join(',')).sort().join('|'); }
+// «unngå» = stillinger som allerede er prøvd (brukes av hint, så det ikke foreslår å gå tilbake)
+function løs(start, maks = 150000, unngå = []) {
+  const rør = start.map(t => t.slice()), sett = new Set(unngå.map(nøkkel)), vei = [];
+  let noder = 0, brutt = false;
+  function dfs() {
+    if (løst(rør)) return true;
+    if (++noder > maks) { brutt = true; return false; }
+    const k = nøkkel(rør); if (sett.has(k)) return false; sett.add(k);
+    const trekk = nyttigeTrekk(rør).map(([i, j, n]) => {
+      let p = 0;
+      if (rør[j].length) p += 10;                                   // oppå samme farge først
+      if (n === toppLengde(rør[i])) p += 5;                         // hele fargen flyttes
+      if (rør[j].length && ensfarget(rør[j]) && rør[j].length + n === KAP) p += 20; // fullfører en flaske
+      if (n === rør[i].length) p += 3;                              // tømmer en flaske
+      return [p, i, j, n];
+    }).sort((a, b) => b[0] - a[0]);
+    const tomBrukt = new Set();
+    for (const [, i, j, n] of trekk) {
+      if (!rør[j].length) { if (tomBrukt.has(i)) continue; tomBrukt.add(i); }  // alle tomme flasker er like
+      for (let x = 0; x < n; x++) rør[j].push(rør[i].pop());
+      vei.push([i, j]);
+      if (dfs()) return true;
+      vei.pop();
+      for (let x = 0; x < n; x++) rør[i].push(rør[j].pop());
+      if (brutt) return false;
+    }
+    return false;
+  }
+  const ok = dfs();
+  return ok ? vei : (brutt ? undefined : null);   // null = umulig, undefined = tok for lang tid
+}
+
+// ---------- Hvor vanskelig hvert nivå er ----------
+function nivåOppsett(L) {
+  const pause = L > 10 && L % 5 === 0;            // hvert 5. nivå etter 10 er en rolig pustepause
+  let farger = Math.min(12, 3 + Math.floor((L - 1) / 3));
+  if (pause) farger = Math.max(4, farger - 4);
+  return { farger, tomme: 2, pause };
+}
+
+// ---------- Brettmaker: blander fargene og sjekker at brettet kan løses ----------
+function lagBrett(frø, modus, L, variant) {
+  const o = nivåOppsett(L);
+  for (let forsøk = 0; forsøk < 60; forsøk++) {
+    const r = lagRng(hash(frø, modus, L, variant, forsøk));
+    const palett = [...Array(12).keys()];
+    for (let i = 11; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [palett[i], palett[j]] = [palett[j], palett[i]]; }
+    const biter = [];
+    for (let c = 0; c < o.farger; c++) for (let k = 0; k < KAP; k++) biter.push(palett[c]);
+    for (let i = biter.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [biter[i], biter[j]] = [biter[j], biter[i]]; }
+    const rør = [];
+    for (let c = 0; c < o.farger; c++) rør.push(biter.slice(c * KAP, c * KAP + KAP));
+    // ikke for lett: ingen flaske skal starte med tre like på rad
+    if (rør.some(t => { for (let i = 0; i + 2 < t.length; i++) if (t[i] === t[i + 1] && t[i] === t[i + 2]) return true; return false; })) continue;
+    for (let k = 0; k < o.tomme; k++) rør.push([]);
+    const svar = løs(rør, 120000);
+    if (svar) return { rør, oppsett: o, lengde: svar.length };
+  }
+  // reserve (skjer nesten aldri): et brett med tre tomme flasker
+  const r = lagRng(hash(frø, modus, L, variant, 'reserve'));
+  const biter = []; for (let c = 0; c < o.farger; c++) for (let k = 0; k < KAP; k++) biter.push(c);
+  for (let i = biter.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [biter[i], biter[j]] = [biter[j], biter[i]]; }
+  const rør = []; for (let c = 0; c < o.farger; c++) rør.push(biter.slice(c * KAP, c * KAP + KAP));
+  rør.push([], [], []);
+  return { rør, oppsett: o, lengde: 0 };
+}
+// ===LOGIKK SLUTT===
+// ---------- Temaer (stemning skifter fra nivå til nivå) ----------
+const TEMAER = [
+  { id:'sol', lys:true, navn:'Solskinn', ikon:'☀️', fx:'sol', bg:['#ffe29a','#ffa96b'], tekst:'#4a2a10', knapp:'rgba(255,255,255,.55)', fest:['☀️','🍦','✨','🌟'],
+    intro:['Solskinnsdag. Ta det helt med ro.','Varmt og deilig. Sorter fargene i sola.','Sommer! Saft i flaskene, sand mellom tærne.'],
+    vinn:['Perfekt sortert i sola. 🍦','Måkene skriker fornøyd.','Is til alle!'] },
+  { id:'sirkus', navn:'Sirkus', ikon:'🎪', fx:'ballong', bg:['#8f6bff','#ff7bbf'], tekst:'#ffffff', knapp:'rgba(255,255,255,.22)', fest:['🎉','🎈','🎊','🍿'],
+    intro:['Klovnen har blandet alle fargene. Typisk.','Sirkuset er i byen! Rydd i tryllekisten.','Sjongløren mistet alt. Kan du sortere?'],
+    vinn:['Publikum jubler! 🎪','Klovnen tuter i nesa av glede.','Bravo, bravo!'] },
+  { id:'skog', lys:true, navn:'Skogen', ikon:'🌲', fx:'sommerfugl', bg:['#c4f2c6','#4fa874'], tekst:'#123a22', knapp:'rgba(255,255,255,.5)', fest:['🦋','🌸','🍃','✨'],
+    intro:['Stille i skogen. Bare fuglesang og farger.','Bekken klukker. Sorter i ro og mak.','Sommerfuglene følger med.'],
+    vinn:['Skogen nikker fornøyd. 🌲','En elg kikker nysgjerrig.','Sommerfuglene danser.'] },
+  { id:'grotte', navn:'Skattegrotta', ikon:'💎', fx:'glitter', bg:['#4a3524','#120d09'], tekst:'#f6e3c4', knapp:'rgba(255,255,255,.14)', fest:['💎','🪙','👑','✨'],
+    intro:['Dypt i grotta glitrer det. Sorter edelsteinene.','Skattekisten er rotete. Rydd den!','Det drypper fra taket. Noe glitrer …'],
+    vinn:['Skatten er sortert! 💎','Gullet glitrer.','Du fant kongens krone!'] },
+  { id:'romantisk', lys:true, navn:'Kjærlighet', ikon:'💕', fx:'hjerter', bg:['#ffc6d6','#c46e9e'], tekst:'#5a1838', knapp:'rgba(255,255,255,.45)', fest:['💖','💕','🌹','✨'],
+    intro:['Levende lys og roser. Rolig nå.','En liten kjærlighetsdrikk … men fargene er blandet.','Måneskinn i hagen. Sorter i fred.'],
+    vinn:['Helt perfekt! 💕','Hjertet banker litt ekstra.','Noen smiler veldig bredt nå.'] },
+  { id:'storm', navn:'Stormnatt', ikon:'⛈️', fx:'regn', bg:['#56637a','#161b26'], tekst:'#e8eef7', knapp:'rgba(255,255,255,.15)', fest:['⚓','🌟','💡','✨'],
+    intro:['Stormen uler. Inne er det lunt.','Regnet pisker på ruta. Ta en kopp kakao.','Lynet blandet alle flaskene. Rolig nå.'],
+    vinn:['Stormen kan bare ule. ⚓','Alt er i orden igjen.','Lunt og ryddig.'] },
+  { id:'skrekk', navn:'Spøkelsesslottet', ikon:'👻', fx:'flaggermus', bg:['#3a2552','#0b0612'], tekst:'#e9dcff', knapp:'rgba(255,255,255,.14)', fest:['👻','🎃','🦇','✨'],
+    intro:['Knirk … Heksas trylledrikker er blandet!','Noe rasler i hjørnet. Sikkert bare en mus …','Hu hei! Spøkelset har rotet i laboratoriet.'],
+    vinn:['Heksa er imponert! 👻','Puh! Bare en vennlig flaggermus.','Skjelettet klapper. Klapre klapre.'] },
+  { id:'vinter', navn:'Julenatt', ikon:'❄️', fx:'sno', bg:['#2a4d7a','#0a172b'], tekst:'#eaf4ff', knapp:'rgba(255,255,255,.15)', fest:['🎄','⭐','❄️','🎁'],
+    intro:['Snøen laver ned. Nissen trenger hjelp på verkstedet.','Julenatt. Sorter i ro mens snøen faller.','Kaldt ute, varmt inne.'],
+    vinn:['Nissen takker! 🎄','Reinsdyrene er klare.','God jul!'] },
+  { id:'rom', navn:'Verdensrommet', ikon:'🚀', fx:'stjerner', bg:['#141447','#02020e'], tekst:'#e5e5ff', knapp:'rgba(255,255,255,.13)', fest:['🚀','⭐','🪐','✨'],
+    intro:['Vektløst kaos på romstasjonen. Sorter det!','Langt ute i rommet. Helt stille.','Romvesenene har lånt flaskene …'],
+    vinn:['Hilsen til jorda! 🚀','Kontakt med bakkekontrollen!','Romvesenene vinker.'] },
+  { id:'hav', navn:'Havbunnen', ikon:'🐠', fx:'bobler', bg:['#29b6d6','#083759'], tekst:'#eafcff', knapp:'rgba(255,255,255,.18)', fest:['🐠','🐡','🫧','✨'],
+    intro:['Blekkspruten har rotet til alt. Igjen.','Bobler og fisk. Sorter i havets ro.','Ubåten trenger orden i lasten.'],
+    vinn:['Havbunnen glitrer! 🐠','Blekkspruten vinker med alle åtte.','Skilpadda nikker langsomt.'] },
+  { id:'host', lys:true, navn:'Høstkveld', ikon:'🍂', fx:'blader', bg:['#f9c27a','#a4552d'], tekst:'#3e1d08', knapp:'rgba(255,255,255,.42)', fest:['🍂','🍁','🍎','✨'],
+    intro:['Høstkveld. Bladene faller, du sorterer.','Saftpressa har gått varmt. Sorter flaskene.','Det dufter eplekake.'],
+    vinn:['Lun høstkveld. 🍂','Pinnsvinet er fornøyd.','Kjelleren er ryddig.'] },
+  { id:'nordlys', navn:'Nordlys', ikon:'🌌', fx:'nordlys', bg:['#123546','#04101a'], tekst:'#e3fff4', knapp:'rgba(255,255,255,.13)', fest:['🌌','⭐','❄️','✨'],
+    intro:['Nordlyset danser over fjellet.','Stjerneklart og stille på vidda.','Bare deg, stjernene og fargene.'],
+    vinn:['Nordlyset blinker til deg. 🌌','Ugla nikker fornøyd.','Fjellet sover trygt.'] },
+];
+
+// 12 farger som er lette å skille, og et tegn til hver (kan slås på i menyen)
+const FARGER = ['#e8413c','#ff922b','#ffd43b','#94d82d','#2f9e44','#1fc8c8','#4dabf7','#3b5bdb','#9c46d9','#f783ac','#8d5a3b','#f1f3f5'];
+const TEGN   = ['●','▲','■','◆','★','✚','♥','♣','▼','☾','✖','♪'];
+// ---------- Lyd ----------
+let lydCtx = null;
+function lc() {
+  if (!lydCtx) { try { lydCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } }
+  if (lydCtx.state === 'suspended') lydCtx.resume();
+  return lydCtx;
+}
+function tone(frekv, lengde, type = 'sine', vol = 0.06, start = 0, til = null) {
+  if (!S.lyd) return; const a = lc(); if (!a) return;
+  const t = a.currentTime + start, o = a.createOscillator(), g = a.createGain();
+  o.type = type; o.frequency.setValueAtTime(frekv, t); if (til) o.frequency.exponentialRampToValueAtTime(til, t + lengde);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + lengde);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t + lengde + 0.05);
+}
+function sus(lengde, vol, frekv) {
+  if (!S.lyd) return; const a = lc(); if (!a) return;
+  const buf = a.createBuffer(1, Math.floor(a.sampleRate * lengde), a.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (Math.random() < 0.3 ? 1 : 0.2);
+  const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+  s.buffer = buf; f.type = 'bandpass'; f.frequency.value = frekv; f.Q.value = 1.2;
+  g.gain.setValueAtTime(vol, a.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + lengde);
+  s.connect(f).connect(g).connect(a.destination); s.start();
+}
+const LYD = {
+  løft: () => tone(520 + Math.random() * 60, 0.08, 'triangle', 0.05),
+  ned:  () => tone(380, 0.07, 'triangle', 0.04),
+  nei:  () => tone(170, 0.08, 'sine', 0.05),
+  helle: () => { for (let k = 0; k < 4; k++) tone(260 + Math.random() * 80 + k * 40, 0.09, 'sine', 0.06, k * 0.09, 420 + k * 60); sus(0.35, 0.015, 900); },
+  skru: () => { tone(1500 + Math.random() * 300, 0.05, 'triangle', 0.035); tone(2100, 0.04, 'triangle', 0.02, 0.06); tone(1700, 0.04, 'triangle', 0.02, 0.12); },
+  ferdig: () => { [784, 988, 1319].forEach((f, i) => tone(f, 0.45, 'sine', 0.06, i * 0.08)); },
+  seier: () => [523, 659, 784, 1047, 1319].forEach((f, i) => { tone(f, 0.5, 'sine', 0.06, i * 0.11); tone(f / 2, 0.5, 'triangle', 0.02, i * 0.11); }),
+};
+
+// ---------- Lagring ----------
+const NØKKEL = 'sorter-v1';
+let S = { frø: Math.floor(Math.random() * 1e9), modus: 'flasker', lyd: true, tegn: false, startVist: false, hjelpVist: false,
+          flasker: { nivå: 1, maks: 1, variant: 0 }, muttere: { nivå: 1, maks: 1, variant: 0 } };
+let lagret = { flasker: null, muttere: null };
+try { const l = JSON.parse(localStorage.getItem(NØKKEL)); if (l && l.S) { Object.assign(S, l.S); lagret = l.brett || lagret; } } catch (e) {}
+function lagre() {
+  try {
+    if (B) lagret[S.modus] = { nivå: B.nivå, variant: B.variant, rør: B.rør, start: B.start, hist: B.hist.slice(-300), ekstra: B.ekstra, trekk: B.trekk, ferdig: B.ferdig };
+    localStorage.setItem(NØKKEL, JSON.stringify({ S, brett: lagret }));
+  } catch (e) {}
+}
+const M = () => S[S.modus];
+
+function temaFor(L) {
+  const runde = Math.floor((L - 1) / TEMAER.length);
+  const r = lagRng(hash(S.frø, 'tema', runde));
+  const rekke = TEMAER.map((t, i) => i);
+  for (let i = rekke.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [rekke[i], rekke[j]] = [rekke[j], rekke[i]]; }
+  return TEMAER[rekke[(L - 1) % TEMAER.length]];
+}
+
+// ---------- Spilltilstand ----------
+let B = null, tema = TEMAER[0];
+let valgt = -1, hint = null, anim = null;
+let løft = [], kork = [], rist = [], bølge = [];
+let gnister = [], festPart = [];
+let vinnTid = Infinity, vinnVist = false;
+const $ = id => document.getElementById(id);
+const kopi = r => r.map(t => t.slice());
+
+function startNivå(L, variant, gjenopprett) {
+  const m = M(); m.nivå = L; m.variant = variant; m.maks = Math.max(m.maks, L);
+  const g = lagBrett(S.frø, S.modus, L, variant);
+  B = { nivå: L, variant, oppsett: g.oppsett, rør: kopi(g.rør), start: kopi(g.rør), hist: [], ekstra: false, trekk: 0, ferdig: false };
+  if (gjenopprett && gjenopprett.nivå === L && gjenopprett.variant === variant && gjenopprett.rør) {
+    B.rør = gjenopprett.rør; B.hist = gjenopprett.hist || []; B.ekstra = !!gjenopprett.ekstra; B.trekk = gjenopprett.trekk || 0;
+    B.ferdig = !!gjenopprett.ferdig;
+  }
+  tema = temaFor(L);
+  valgt = -1; hint = null; anim = null; vinnTid = Infinity; vinnVist = B.ferdig;
+  const n = B.rør.length;
+  løft = new Array(n).fill(0); rist = new Array(n).fill(-1e9); bølge = new Array(n).fill(0);
+  kork = B.rør.map(t => ferdigRor(t) ? 1 : 0);
+  gnister = []; festPart = [];
+  brukTema();
+  $('vinn').classList.add('skjult');
+  visMelding(tema.intro[Math.floor(Math.random() * tema.intro.length)] + (B.oppsett.pause ? ' Et rolig pustebrett 😌' : ''));
+  tilpass(); oppdaterKnapper(); lagre();
+}
+
+function brukTema() {
+  document.body.style.background = `linear-gradient(170deg, ${tema.bg[0]}, ${tema.bg[1]})`;
+  document.documentElement.style.setProperty('--tekst', tema.tekst);
+  document.documentElement.style.setProperty('--knapp', tema.knapp);
+  document.querySelector('meta[name=theme-color]').content = tema.bg[1];
+  $('nivaa').textContent = 'Nivå ' + B.nivå;
+  $('tema').textContent = (B.oppsett.pause ? 'Pustepause 😌 · ' : '') + tema.ikon + ' ' + tema.navn;
+  $('modusKnapp').textContent = S.modus === 'flasker' ? '🧪 Flasker' : '🔩 Muttere';
+  $('ekstra').textContent = S.modus === 'flasker' ? '➕ Flaske' : '➕ Bolt';
+  startHimmel();
+}
+
+let meldingTimer = 0;
+function visMelding(tekst, varig) {
+  const m = $('melding'); m.style.opacity = 1; m.textContent = tekst;
+  clearTimeout(meldingTimer);
+  if (!varig) meldingTimer = setTimeout(() => { m.style.opacity = 0.0; }, 6000);
+}
+
+function oppdaterKnapper() {
+  $('angre').disabled = !B.hist.length || B.ferdig;
+  $('omstart').disabled = !B.hist.length || B.ferdig;
+  $('hintKnapp').disabled = B.ferdig;
+  $('ekstra').disabled = B.ekstra || B.ferdig;
+}
+
+// ---------- Mål og plassering ----------
+const bc = $('brett'), bx = bc.getContext('2d');
+let BW = 0, BH = 0, u = 40, pos = [];
+function dim() {
+  if (S.modus === 'flasker') { const segH = 0.78, h = KAP * segH + 0.55; return { b: 1, segH, h, kol: 1.6, rad: 0.95 + h + 0.35 }; }
+  const segH = 0.62, h = KAP * segH + 0.5; return { b: 1.3, segH, h, fot: 0.3, kol: 1.75, rad: 1.0 + h + 0.3 + 0.35 };
+}
+function tilpass() {
+  const boks = $('brettboks'), d = Math.min(2, window.devicePixelRatio || 1);
+  BW = boks.clientWidth; BH = boks.clientHeight;
+  bc.width = BW * d; bc.height = BH * d; bc.style.width = BW + 'px'; bc.style.height = BH + 'px';
+  bx.setTransform(d, 0, 0, d, 0, 0);
+  if (!B) return;
+  const n = B.rør.length, D = dim();
+  let best = null;
+  for (let rader = 1; rader <= 3; rader++) {
+    const kol = Math.ceil(n / rader);
+    const uu = Math.min(BW / (kol * D.kol), BH / (rader * D.rad), 78);
+    if (!best || uu > best.u + 0.5) best = { u: uu, rader, kol };
+  }
+  u = best.u; pos = [];
+  const tot = best.rader * D.rad * u, y0 = (BH - tot) / 2;
+  let i = 0;
+  for (let r = 0; r < best.rader; r++) {
+    const igjen = n - i, iRad = Math.ceil(igjen / (best.rader - r));
+    const x0 = (BW - iRad * D.kol * u) / 2;
+    for (let k = 0; k < iRad; k++, i++) {
+      const cx = x0 + (k + 0.5) * D.kol * u, topp = y0 + r * D.rad * u + (S.modus === 'flasker' ? 0.95 : 1.0) * u;
+      pos.push({ cx, topp, bunn: topp + D.h * u });
+    }
+  }
+}
+
+// ---------- Fargehjelpere ----------
+function blend(hex, k) {   // k>0 lysere, k<0 mørkere
+  const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  if (k >= 0) { r += (255 - r) * k; g += (255 - g) * k; b += (255 - b) * k; } else { r *= 1 + k; g *= 1 + k; b *= 1 + k; }
+  return `rgb(${r | 0},${g | 0},${b | 0})`;
+}
+function lagListe(t) {   // [[farge, mengde], ...] nedenfra
+  const ut = [];
+  for (const c of t) { if (ut.length && ut[ut.length - 1][0] === c) ut[ut.length - 1][1]++; else ut.push([c, 1]); }
+  return ut;
+}
+const glassFarge = () => tema.lys ? 'rgba(70,45,30,.6)' : 'rgba(255,255,255,.8)';
+
+// ---------- Tegning: flasker ----------
+function flaskeSti(x0, y0, w, h) {
+  const r = w / 2;
+  bx.beginPath(); bx.moveTo(x0, y0); bx.lineTo(x0, y0 + h - r); bx.arc(x0 + r, y0 + h - r, r, Math.PI, 0, true); bx.lineTo(x0 + w, y0);
+}
+// Tegner en flaske. lag = [[farge, mengde]...] nedenfra. vinkel/px/py/side brukes når flasken heller.
+function tegnFlaske(cx, topp, lag, o = {}) {
+  const D = dim(), w = D.b * u, h = D.h * u, x0 = cx - w / 2, ins = w * 0.09, vinkel = o.vinkel || 0;
+  bx.save();
+  if (vinkel) {
+    const hx0 = o.side > 0 ? x0 + w : x0;
+    bx.translate(o.px, o.py); bx.rotate(vinkel); bx.translate(-hx0, -topp);
+  }
+  if (o.glød) { bx.shadowColor = o.glød; bx.shadowBlur = u * 0.6; }
+  // glass bak
+  flaskeSti(x0, topp, w, h); bx.closePath(); bx.fillStyle = tema.lys ? 'rgba(255,255,255,.35)' : 'rgba(255,255,255,.1)'; bx.fill();
+  bx.shadowBlur = 0;
+  // væske
+  bx.save(); flaskeSti(x0 + ins, topp, w - 2 * ins, h - ins); bx.closePath(); bx.clip();
+  const yb = topp + h - ins, dX = Math.cos(vinkel), dY = -Math.sin(vinkel), nX = Math.sin(vinkel), nY = Math.cos(vinkel), L = h * 2;
+  const under = (nivå, stil, bølg) => {
+    const sx = cx, sy = yb - nivå * D.segH * u;
+    bx.beginPath(); bx.moveTo(sx - L * dX, sy - L * dY);
+    for (let s = -1; s <= 1.001; s += 0.1) {
+      const t = s * w * 0.8, b = bølg ? Math.sin(s * 4 + performance.now() * 0.012) * bølg * u * 0.12 : 0;
+      bx.lineTo(sx + t * dX + b * nX, sy + t * dY + b * nY);
+    }
+    bx.lineTo(sx + L * dX, sy + L * dY); bx.lineTo(sx + L * dX + L * nX, sy + L * dY + L * nY); bx.lineTo(sx - L * dX + L * nX, sy - L * dY + L * nY);
+    bx.closePath(); bx.fillStyle = stil; bx.fill();
+  };
+  let sum = lag.reduce((a, l) => a + l[1], 0);
+  if (sum > 0.001) {
+    let nivå = sum;
+    for (let i = lag.length - 1; i >= 0; i--) {
+      under(nivå, FARGER[lag[i][0]], i === lag.length - 1 ? (o.bølge || 0) + 0.15 : 0);
+      // lys stripe på toppen av hvert lag
+      nivå -= lag[i][1];
+    }
+    // skygge og glans over all væske
+    const g = bx.createLinearGradient(x0, 0, x0 + w, 0);
+    g.addColorStop(0, 'rgba(0,0,0,.28)'); g.addColorStop(0.35, 'rgba(255,255,255,.12)'); g.addColorStop(0.6, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(0,0,0,.32)');
+    under(sum, g, (o.bølge || 0) + 0.15);
+    if (S.tegn && !vinkel) {
+      bx.fillStyle = 'rgba(0,0,0,.45)'; bx.font = `bold ${u * 0.42}px sans-serif`; bx.textAlign = 'center'; bx.textBaseline = 'middle';
+      let a = 0; for (const [c, m] of lag) { for (let k = 0; k < m; k++) { if (a + 0.6 <= sum) bx.fillText(TEGN[c], cx, yb - (a + 0.5) * D.segH * u); a++; } }
+    }
+  }
+  bx.restore();
+  // glass foran: kant, munning og glans
+  flaskeSti(x0, topp, w, h); bx.strokeStyle = glassFarge(); bx.lineWidth = u * 0.07; bx.stroke();
+  bx.fillStyle = glassFarge(); const rr = u * 0.06;
+  bx.beginPath(); bx.roundRect(x0 - u * 0.09, topp - u * 0.07, w + u * 0.18, u * 0.14, rr); bx.fill();
+  bx.fillStyle = 'rgba(255,255,255,.35)'; bx.beginPath(); bx.roundRect(x0 + w * 0.17, topp + u * 0.35, w * 0.11, h - u * 1.0, w * 0.05); bx.fill();
+  // kork når flasken er ferdig
+  const k = o.kork || 0;
+  if (k > 0.01) {
+    const ky = topp - u * 0.28 - (1 - k) * u * 1.2;
+    bx.globalAlpha = Math.min(1, k * 1.5);
+    const g = bx.createLinearGradient(x0, 0, x0 + w, 0); g.addColorStop(0, '#8a5a32'); g.addColorStop(0.5, '#d9a56b'); g.addColorStop(1, '#7a4c28');
+    bx.fillStyle = g; bx.beginPath(); bx.roundRect(x0 + w * 0.12, ky, w * 0.76, u * 0.5, u * 0.1); bx.fill();
+    bx.fillStyle = 'rgba(0,0,0,.15)'; for (let p = 0; p < 4; p++) { bx.beginPath(); bx.arc(x0 + w * (0.3 + p * 0.14), ky + u * (0.15 + (p % 2) * 0.2), u * 0.035, 0, 7); bx.fill(); }
+    bx.globalAlpha = 1;
+  }
+  bx.restore();
+}
+
+// ---------- Tegning: muttere og bolter ----------
+function tegnBolt(cx, topp, bunn, glans) {
+  const D = dim(), sw = u * 0.26;
+  // fot
+  const fy = bunn, fw = u * 1.55;
+  let g = bx.createLinearGradient(0, fy, 0, fy + D.fot * u);
+  g.addColorStop(0, tema.lys ? '#b98a5e' : '#9c7a5a'); g.addColorStop(1, tema.lys ? '#7a5534' : '#5a4130');
+  bx.fillStyle = g; bx.beginPath(); bx.roundRect(cx - fw / 2, fy, fw, D.fot * u, u * 0.1); bx.fill();
+  // stang med gjenger
+  g = bx.createLinearGradient(cx - sw / 2, 0, cx + sw / 2, 0);
+  g.addColorStop(0, '#7d848f'); g.addColorStop(0.4, '#e9edf2'); g.addColorStop(1, '#6b717b');
+  bx.fillStyle = g; bx.beginPath(); bx.roundRect(cx - sw / 2, topp, sw, bunn - topp + 2, [sw / 2, sw / 2, 0, 0]); bx.fill();
+  bx.strokeStyle = 'rgba(40,45,55,.35)'; bx.lineWidth = Math.max(1, u * 0.025);
+  for (let y = topp + u * 0.14; y < bunn; y += u * 0.11) { bx.beginPath(); bx.moveTo(cx - sw / 2, y + u * 0.04); bx.lineTo(cx + sw / 2, y - u * 0.02); bx.stroke(); }
+  if (glans > 0.01) {   // stjerne på toppen når bolten er ferdig
+    const r = u * 0.32 * glans, t = performance.now() * 0.002;
+    bx.save(); bx.translate(cx, topp - u * 0.35); bx.rotate(t * 0.5); bx.globalAlpha = Math.min(1, glans);
+    bx.fillStyle = '#ffe066'; bx.shadowColor = '#fff3a0'; bx.shadowBlur = u * 0.4 * (0.7 + 0.3 * Math.sin(t * 3));
+    bx.beginPath(); for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5, rr = k % 2 ? r * 0.45 : r; bx.lineTo(Math.sin(a) * rr, -Math.cos(a) * rr); } bx.closePath(); bx.fill();
+    bx.restore();
+  }
+}
+// En sekskantmutter sett fra siden. fase = hvor langt den er skrudd rundt.
+function tegnMutter(cx, yb, farge, fase, glød) {
+  const D = dim(), R = D.b * u / 2, h = D.segH * u * 0.92, y = yb - h - D.segH * u * 0.04;
+  if (glød) { bx.save(); bx.shadowColor = glød; bx.shadowBlur = u * 0.5; bx.fillStyle = 'rgba(0,0,0,0.01)'; bx.fillRect(cx - R, y, 2 * R, h); bx.restore(); }
+  // omrisset til mutteren (avrundede kanter), så sidene med lys og skygge
+  let l = Infinity, r = -Infinity;
+  for (let k = 0; k < 6; k++) { const x = cx + Math.cos(fase + k * Math.PI / 3) * R; l = Math.min(l, x); r = Math.max(r, x); }
+  bx.save(); bx.beginPath(); bx.roundRect(l, y, r - l, h, h * 0.28); bx.clip();
+  for (let k = 0; k < 6; k++) {
+    const a1 = fase + k * Math.PI / 3, a2 = a1 + Math.PI / 3, m = a1 + Math.PI / 6;
+    const vend = Math.sin(m); if (vend <= 0.02) continue;
+    const xa = cx + Math.cos(a1) * R, xb = cx + Math.cos(a2) * R;
+    const lys = 0.55 * vend - 0.25 * Math.cos(m) - 0.18;
+    const g = bx.createLinearGradient(0, y, 0, y + h);
+    g.addColorStop(0, blend(FARGER[farge], Math.min(0.6, lys + 0.35)));
+    g.addColorStop(0.18, blend(FARGER[farge], lys));
+    g.addColorStop(0.82, blend(FARGER[farge], lys - 0.08));
+    g.addColorStop(1, blend(FARGER[farge], -0.45));
+    bx.fillStyle = g;
+    const l = Math.min(xa, xb), r = Math.max(xa, xb);
+    bx.fillRect(l - 0.4, y, r - l + 0.8, h);
+  }
+  bx.restore(); bx.save(); bx.beginPath(); bx.roundRect(l, y, r - l, h, h * 0.28); bx.clip();
+  bx.strokeStyle = 'rgba(0,0,0,.25)'; bx.lineWidth = 1;
+  for (let k = 0; k < 6; k++) { const a = fase + k * Math.PI / 3; if (Math.sin(a + Math.PI / 6) > 0 || Math.sin(a - Math.PI / 6) > 0) {
+    const x = cx + Math.cos(a) * R; if (Math.sin(a) > 0.05) { bx.beginPath(); bx.moveTo(x, y + 1); bx.lineTo(x, y + h - 1); bx.stroke(); } } }
+  if (S.tegn) { bx.fillStyle = 'rgba(0,0,0,.5)'; bx.font = `bold ${u * 0.36}px sans-serif`; bx.textAlign = 'center'; bx.textBaseline = 'middle'; bx.fillText(TEGN[farge], cx, y + h / 2 + 1); }
+  bx.restore();
+}
+
+// ---------- Animasjoner ----------
+const myk = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
+function vinkelFor(mengde) { return (38 + 48 * (1 - mengde / KAP)) * Math.PI / 180; }
+
+function gjørTrekk(i, j) {
+  const n = kanHelle(B.rør[i], B.rør[j]); if (!n) return false;
+  B.hist.push(kopi(B.rør));
+  const farge = B.rør[i][B.rør[i].length - 1], førFra = B.rør[i].length, førTil = B.rør[j].length;
+  for (let x = 0; x < n; x++) B.rør[j].push(B.rør[i].pop());
+  B.trekk++; hint = null;
+  anim = { i, j, n, farge, førFra, førTil, t0: performance.now(), T: S.modus === 'flasker' ? 1000 : 820, startLøft: løft[i] };
+  if (S.modus === 'flasker') { setTimeout(() => LYD.helle(), 330); } else { LYD.skru(); setTimeout(() => LYD.skru(), 520); }
+  oppdaterKnapper(); lagre();
+  return true;
+}
+function ferdigAnim() {
+  if (!anim) return;
+  const { j } = anim; anim = null;
+  bølge[j] = 1;
+  if (ferdigRor(B.rør[j]) && kork[j] < 0.5) {
+    LYD.ferdig();
+    const p = pos[j];
+    for (let k = 0; k < 26; k++) { const v = Math.random() * 6.28, s = 1 + Math.random() * 3.5;
+      gnister.push({ x: p.cx, y: p.topp - u * 0.2, vx: Math.cos(v) * s, vy: Math.sin(v) * s - 1.5, liv: 1, r: u * 0.05 + Math.random() * 2, f: FARGER[B.rør[j][0]] }); }
+  }
+  if (løst(B.rør) && !B.ferdig) {
+    B.ferdig = true; vinnTid = performance.now() + 900; M().maks = Math.max(M().maks, B.nivå + 1);
+    setTimeout(() => { LYD.seier(); fest(); }, 350);
+    oppdaterKnapper(); lagre();
+  } else if (!nyttigeTrekk(B.rør).length) {
+    visMelding(`Ingen flere trekk. Trykk ↶ Angre, eller ➕ for en ekstra ${S.modus === 'flasker' ? 'flaske' : 'bolt'}.`, true);
+  }
+}
+function fest() {
+  const rk = bc.getBoundingClientRect();
+  for (let k = 0; k < 60; k++) {
+    const v = -Math.PI / 2 + (Math.random() - 0.5) * 2.2, s = 4 + Math.random() * 7;
+    festPart.push({ x: rk.left + BW / 2 + (Math.random() - 0.5) * BW * 0.6, y: rk.top + BH * 0.7, vx: Math.cos(v) * s, vy: Math.sin(v) * s - 3,
+      rot: Math.random() * 6, vr: (Math.random() - 0.5) * 0.2, liv: 1, str: 18 + Math.random() * 18, e: tema.fest[k % tema.fest.length] });
+  }
+}
+
+// ---------- Tegn brettet ----------
+function tegnBrett(t) {
+  bx.clearRect(0, 0, BW, BH);
+  if (!B || !pos.length) return;
+  const D = dim(), fl = S.modus === 'flasker';
+  // hyller under radene
+  bx.fillStyle = tema.lys ? 'rgba(255,255,255,.35)' : 'rgba(255,255,255,.07)';
+  const rader = [...new Set(pos.map(p => Math.round(p.bunn)))];
+  for (const yb of rader) { const xs = pos.filter(p => Math.round(p.bunn) === yb).map(p => p.cx);
+    const l = Math.min(...xs) - D.kol * u * 0.5, r = Math.max(...xs) + D.kol * u * 0.5;
+    bx.beginPath(); bx.roundRect(l, yb + (fl ? u * 0.06 : D.fot * u + u * 0.04), r - l, u * 0.16, u * 0.08); bx.fill(); }
+
+  let a = null;
+  if (anim) { a = anim; a.p = (t - a.t0) / a.T; if (a.p >= 1) { ferdigAnim(); a = null; } }
+
+  for (let i = 0; i < B.rør.length; i++) {
+    const p = pos[i]; if (!p) continue;
+    const ristX = Math.sin((t - rist[i]) * 0.05) * u * 0.08 * Math.max(0, 1 - (t - rist[i]) / 400);
+    const cx = p.cx + ristX, ly = -løft[i] * u;
+    const glød = hint && hint[0] === i ? `rgba(255,240,120,${0.6 + 0.4 * Math.sin(t * 0.008)})` : null;
+    if (fl) {
+      if (a && a.i === i) continue;   // tegnes til slutt (den beveger seg)
+      let lag = lagListe(B.rør[i]);
+      if (a && a.j === i) {
+        const pp = myk((a.p - 0.32) / 0.4);
+        lag = lagListe(B.rør[i].slice(0, a.førTil)); const m = a.n * pp;
+        if (m > 0) { if (lag.length && lag[lag.length - 1][0] === a.farge) lag[lag.length - 1][1] += m; else lag.push([a.farge, m]); }
+      }
+      tegnFlaske(cx, p.topp + ly, lag, { kork: kork[i], bølge: bølge[i], glød });
+    } else {
+      tegnBolt(cx, p.topp, p.bunn, kork[i]);
+      let t2 = B.rør[i];
+      if (a && a.j === i) t2 = t2.slice(0, a.førTil);
+      const tl = i === valgt && !(a && a.i === i) ? toppLengde(t2) : 0;
+      for (let k = 0; k < t2.length; k++) {
+        const løftet = k >= t2.length - tl ? ly : 0;
+        tegnMutter(cx, p.bunn - k * D.segH * u + løftet, t2[k], 0.25 + k * 0.4 + t2[k] * 0.3, glød && k === t2.length - 1 ? glød : null);
+      }
+    }
+    if (hint && hint[1] === i) {   // pil som viser hvor det skal
+      const y = p.topp - u * (fl ? 0.75 : 0.65) + Math.sin(t * 0.008) * u * 0.12;
+      bx.fillStyle = '#ffe066'; bx.strokeStyle = 'rgba(0,0,0,.4)'; bx.lineWidth = 1.5;
+      bx.beginPath(); bx.moveTo(cx, y); bx.lineTo(cx - u * 0.3, y - u * 0.35); bx.lineTo(cx - u * 0.12, y - u * 0.35); bx.lineTo(cx - u * 0.12, y - u * 0.7);
+      bx.lineTo(cx + u * 0.12, y - u * 0.7); bx.lineTo(cx + u * 0.12, y - u * 0.35); bx.lineTo(cx + u * 0.3, y - u * 0.35); bx.closePath(); bx.fill(); bx.stroke();
+    }
+  }
+
+  // det som beveger seg
+  if (a) {
+    const pf = pos[a.i], pt = pos[a.j];
+    if (fl) {
+      const side = pt.cx < BW * 0.3 ? -1 : pt.cx > BW * 0.7 ? 1 : (pf.cx <= pt.cx ? 1 : -1), w = D.b * u;  // flasken heller inn mot midten så den ikke havner utenfor skjermen
+      const hjX = pf.cx + side * w / 2, hjY = pf.topp - a.startLøft * u;            // hjørnet der flasken står
+      const målX = pt.cx - side * u * 0.06, målY = pt.topp - u * 0.95;               // over målflasken
+      const v1 = side * vinkelFor(a.førFra), v2 = side * vinkelFor(a.førFra - a.n);
+      let px, py, v, pp = 0;
+      if (a.p < 0.32) { const e = myk(a.p / 0.32); px = hjX + (målX - hjX) * e; py = hjY + (målY - hjY) * e - Math.sin(e * Math.PI) * u * 0.5; v = v1 * e; }
+      else if (a.p < 0.72) { pp = myk((a.p - 0.32) / 0.4); px = målX; py = målY; v = v1 + (v2 - v1) * pp; }
+      else { const e = myk((a.p - 0.72) / 0.28); px = målX + (pf.cx + side * w / 2 - målX) * e; py = målY + (pf.topp - målY) * e - Math.sin(e * Math.PI) * u * 0.4; v = v2 * (1 - e); pp = 1; }
+      // strålen
+      if (a.p > 0.3 && a.p < 0.74) {
+        const nivTil = a.førTil + a.n * pp, sy = pt.bunn - w * 0.09 - nivTil * D.segH * u;
+        const tynn = Math.min(1, (a.p - 0.3) / 0.05, (0.74 - a.p) / 0.06);
+        bx.fillStyle = FARGER[a.farge];
+        bx.beginPath(); bx.roundRect(px - u * 0.07 * tynn, py, u * 0.14 * tynn, Math.max(0, sy - py), u * 0.07); bx.fill();
+        if (Math.random() < 0.5) gnister.push({ x: px + (Math.random() - 0.5) * u * 0.3, y: sy, vx: (Math.random() - 0.5) * 2, vy: -Math.random() * 2, liv: 0.6, r: u * 0.04, f: FARGER[a.farge] });
+      }
+      let lag = lagListe(B.rør[a.i]); const igjen = a.n * (1 - pp);
+      if (igjen > 0.001) { if (lag.length && lag[lag.length - 1][0] === a.farge) lag[lag.length - 1][1] += igjen; else lag.push([a.farge, igjen]); }
+      tegnFlaske(pf.cx, pf.topp, lag, { vinkel: v, px, py, side, bølge: 0.6 });
+    } else {
+      // mutterne: opp av bolten, bort i en bue, og ned på den nye bolten
+      const sH = D.segH * u, høyde = a.n * sH;
+      const opp1 = pf.topp - u * 0.25, opp2 = pt.topp - u * 0.25;                  // bunnen av blokken når den er over stanga
+      const startB = pf.bunn - a.førFra * sH + høyde - a.startLøft * u + sH * 0;     // bunnen til nederste mutter som flyttes
+      const sluttB = pt.bunn - a.førTil * sH;
+      let x, yb, spinn;
+      const stB = pf.bunn - (a.førFra - a.n) * sH - a.startLøft * u;
+      if (a.p < 0.3) { const e = myk(a.p / 0.3); x = pf.cx; yb = stB + (opp1 - stB) * e; spinn = e * 5; }
+      else if (a.p < 0.6) { const e = myk((a.p - 0.3) / 0.3); x = pf.cx + (pt.cx - pf.cx) * e; yb = opp1 + (opp2 - opp1) * e - Math.sin(e * Math.PI) * u * 0.7; spinn = 5; }
+      else { const e = myk((a.p - 0.6) / 0.4); x = pt.cx; yb = opp2 + (sluttB - opp2) * e; spinn = 5 + e * 6; }
+      for (let k = 0; k < a.n; k++) tegnMutter(x, yb - k * sH, a.farge, 0.25 + k * 0.4 + spinn, null);
+      void startB;
+    }
+  }
+
+  // gnister
+  for (const g of gnister) { bx.globalAlpha = Math.max(0, g.liv); bx.fillStyle = g.f; bx.beginPath(); bx.arc(g.x, g.y, g.r, 0, 7); bx.fill(); }
+  bx.globalAlpha = 1;
+}
+
+// ---------- Trykk ----------
+function finnRør(x, y) {
+  const D = dim();
+  for (let i = 0; i < pos.length; i++) {
+    const p = pos[i], hb = D.kol * u / 2;
+    if (x > p.cx - hb && x < p.cx + hb && y > p.topp - u * 1.0 && y < p.bunn + u * 0.5) return i;
+  }
+  return -1;
+}
+bc.addEventListener('pointerdown', e => {
+  if (!B || B.ferdig) return;
+  lc();
+  const rk = bc.getBoundingClientRect(), i = finnRør(e.clientX - rk.left, e.clientY - rk.top);
+  if (anim) ferdigAnim();
+  if (i < 0) { valgt = -1; return; }
+  if (valgt < 0) {
+    if (!B.rør[i].length || ferdigRor(B.rør[i])) { rist[i] = performance.now(); LYD.nei(); return; }
+    valgt = i; LYD.løft(); return;
+  }
+  if (i === valgt) { valgt = -1; LYD.ned(); return; }
+  if (kanHelle(B.rør[valgt], B.rør[i])) {
+    const fra = valgt; valgt = -1; gjørTrekk(fra, i);
+    $('melding').style.opacity = 0;
+  } else if (B.rør[i].length && !ferdigRor(B.rør[i])) {
+    rist[i] = performance.now(); valgt = i; LYD.løft();
+  } else { rist[i] = performance.now(); LYD.nei(); }
+});
+
+// ---------- Knapper ----------
+$('angre').onclick = () => {
+  if (!B.hist.length || B.ferdig) return;
+  if (anim) ferdigAnim();
+  B.rør = B.hist.pop(); while (B.rør.length < løft.length) B.rør.push([]);
+  B.trekk++; valgt = -1; hint = null;
+  B.rør.forEach((t, i) => { if (!ferdigRor(t)) kork[i] = 0; bølge[i] = 0.6; });
+  LYD.ned(); $('melding').style.opacity = 0; oppdaterKnapper(); lagre();
+};
+$('omstart').onclick = () => {
+  if (!B.hist.length) return;
+  anim = null; B.rør = kopi(B.start); if (B.ekstra) B.rør.push([]);
+  B.hist = []; B.trekk = 0; valgt = -1; hint = null;
+  kork = B.rør.map(t => ferdigRor(t) ? 1 : 0); løft = løft.map(() => 0);
+  visMelding('Brettet er som da du begynte.'); LYD.ned(); oppdaterKnapper(); lagre();
+};
+$('hintKnapp').onclick = () => {
+  if (B.ferdig) return; if (anim) ferdigAnim();
+  let svar = løs(B.rør, 300000, B.hist);
+  if (!svar) svar = løs(B.rør, 300000);
+  if (svar && svar.length) { hint = svar[0]; valgt = -1; visMelding('Prøv dette trekket 👆'); LYD.løft(); }
+  else if (svar === null) visMelding(`Brettet har låst seg. Trykk ↶ Angre noen ganger, eller ➕ for en ekstra ${S.modus === 'flasker' ? 'flaske' : 'bolt'}.`, true);
+  else visMelding('Jeg fant ikke et sikkert trekk så fort. Prøv å angre et par trekk.');
+};
+$('ekstra').onclick = () => {
+  if (B.ekstra || B.ferdig) return; if (anim) ferdigAnim();
+  B.ekstra = true; B.rør.push([]); B.hist.forEach(h => h.push([]));
+  løft.push(0); kork.push(0); rist.push(-1e9); bølge.push(0);
+  tilpass(); visMelding(S.modus === 'flasker' ? 'En ekstra tom flaske. Bruk den godt!' : 'En ekstra tom bolt. Bruk den godt!');
+  LYD.ferdig(); oppdaterKnapper(); lagre();
+};
+function byttModus(m) {
+  if (B) lagre();
+  S.modus = m; anim = null;
+  const mm = M(); startNivå(mm.nivå, mm.variant, lagret[m]);
+}
+$('modusKnapp').onclick = () => byttModus(S.modus === 'flasker' ? 'muttere' : 'flasker');
+
+function visVinn() {
+  vinnVist = true;
+  $('vinnIkon').textContent = tema.ikon;
+  $('vinnTittel').textContent = `Nivå ${B.nivå} er sortert!`;
+  $('vinnTekst').textContent = tema.vinn[Math.floor(Math.random() * tema.vinn.length)];
+  $('vinnStat').textContent = `Du brukte ${B.trekk} trekk.` + (B.ekstra ? ' (med ekstra ' + (S.modus === 'flasker' ? 'flaske)' : 'bolt)') : '');
+  $('vinn').classList.remove('skjult');
+}
+$('neste').onclick = () => { const m = M(); startNivå(m.nivå + 1, 0); };
+$('enTil').onclick = () => { const m = M(); startNivå(m.nivå, m.variant + 1); };
+$('seBrett').onclick = () => { $('vinn').classList.add('skjult'); visMelding('Trykk ☰ for neste nivå når du er klar.', true); };
+
+function åpneMeny() {
+  const m = M();
+  $('mFlasker').className = S.modus === 'flasker' ? 'valgt' : 'sek';
+  $('mMuttere').className = S.modus === 'muttere' ? 'valgt' : 'sek';
+  $('mNivaaTekst').textContent = `Du er på nivå ${m.nivå}. Høyeste nivå du har nådd: ${m.maks}.`;
+  $('mTilbake1').disabled = m.nivå <= 1; $('mTilbake3').disabled = m.nivå <= 1; $('mFrem1').disabled = m.nivå >= m.maks;
+  $('mHerNr').textContent = m.nivå; $('mNyFra1').textContent = 'Nye brett fra nivå 1'; nyFra1Tid = 0;
+  $('mLyd').textContent = S.lyd ? '🔊 Lyd: på' : '🔇 Lyd: av';
+  $('mTegn').textContent = S.tegn ? '🔣 Tegn på fargene: på' : '🔣 Tegn på fargene: av';
+  const liste = $('nivaaListe'); liste.innerHTML = '';
+  for (let L = 1; L <= m.maks; L++) {
+    const b = document.createElement('button'); b.textContent = L; if (L === m.nivå) b.className = 'her';
+    b.onclick = () => { lukk(); startNivå(L, 0); }; liste.appendChild(b);
+  }
+  $('meny').classList.remove('skjult');
+  setTimeout(() => { const h = liste.querySelector('.her'); if (h) h.scrollIntoView({ block: 'nearest' }); }, 50);
+}
+function lukk() { $('meny').classList.add('skjult'); }
+$('menyKnapp').onclick = åpneMeny;
+$('mLukk').onclick = lukk;
+$('mFlasker').onclick = () => { lukk(); if (S.modus !== 'flasker') byttModus('flasker'); };
+$('mMuttere').onclick = () => { lukk(); if (S.modus !== 'muttere') byttModus('muttere'); };
+$('mTilbake1').onclick = () => { lukk(); startNivå(Math.max(1, M().nivå - 1), 0); };
+$('mTilbake3').onclick = () => { lukk(); startNivå(Math.max(1, M().nivå - 3), 0); };
+$('mFrem1').onclick = () => { lukk(); startNivå(Math.min(M().maks, M().nivå + 1), 0); };
+$('mNyttBrett').onclick = () => { lukk(); startNivå(M().nivå, M().variant + 1); };
+let nyFra1Tid = 0;
+$('mNyFra1').onclick = () => {
+  if (Date.now() - nyFra1Tid > 4000) { nyFra1Tid = Date.now(); $('mNyFra1').textContent = 'Trykk en gang til for å starte fra nivå 1'; return; }
+  nyFra1Tid = 0; lukk(); S.frø = Math.floor(Math.random() * 1e9); lagret = { flasker: null, muttere: null }; startNivå(1, 0); visMelding('Helt nye brett! Du kan fortsatt velge alle nivåer du har nådd i menyen.'); };
+$('mNyHer').onclick = () => { lukk(); S.frø = Math.floor(Math.random() * 1e9); lagret = { flasker: null, muttere: null }; startNivå(M().nivå, 0); };
+$('mLyd').onclick = () => { S.lyd = !S.lyd; lagre(); åpneMeny(); };
+$('mTegn').onclick = () => { S.tegn = !S.tegn; lagre(); åpneMeny(); };
+$('mHjelp').onclick = () => { lukk(); $('hjelp').classList.remove('skjult'); };
+$('hjelpLukk').onclick = () => { $('hjelp').classList.add('skjult'); S.hjelpVist = true; lagre(); };
+function velgStart(m) { $('start').classList.add('skjult'); S.startVist = true; if (S.modus !== m) byttModus(m); lagre(); if (!S.hjelpVist) $('hjelp').classList.remove('skjult'); }
+$('velgFlasker').onclick = () => velgStart('flasker');
+$('velgMuttere').onclick = () => velgStart('muttere');
+// ---------- Bakgrunn med vær og stemning ----------
+const hc = $('himmel'), hx = hc.getContext('2d');
+let hw = 0, hh = 0, hpart = [], lyn = 0, nesteLyn = 0;
+function tilpassHimmel() { const d = Math.min(2, window.devicePixelRatio || 1); hw = innerWidth; hh = innerHeight; hc.width = hw * d; hc.height = hh * d; hx.setTransform(d, 0, 0, d, 0, 0); }
+function startHimmel() {
+  hpart = []; const fx = tema.fx, R = Math.random;
+  const ant = { sol: 30, ballong: 14, sommerfugl: 10, glitter: 50, hjerter: 14, regn: 90, flaggermus: 6, sno: 70, stjerner: 110, bobler: 30, blader: 16, nordlys: 70 }[fx] || 20;
+  for (let k = 0; k < ant; k++) hpart.push({ x: R() * hw, y: R() * hh, s: R(), v: R(), f: R() * 6.28, rot: R() * 6.28 });
+  nesteLyn = performance.now() + 6000 + R() * 8000;
+}
+const EMOJIFONT = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+function tegnHimmel(t, dt) {
+  hx.clearRect(0, 0, hw, hh);
+  const fx = tema.fx, k = dt / 16;
+  hx.textAlign = 'center'; hx.textBaseline = 'middle';
+  if (fx === 'sol') {
+    const sx = hw * 0.85, sy = hh * 0.07;
+    hx.save(); hx.translate(sx, sy); hx.rotate(t * 0.00008);
+    hx.fillStyle = 'rgba(255,255,255,0.13)';
+    for (let r = 0; r < 12; r++) { hx.rotate(Math.PI / 6); hx.beginPath(); hx.moveTo(0, 0); hx.lineTo(-30, Math.max(hw, hh)); hx.lineTo(30, Math.max(hw, hh)); hx.fill(); }
+    hx.restore();
+    const g = hx.createRadialGradient(sx, sy, 0, sx, sy, 140); g.addColorStop(0, 'rgba(255,255,230,.95)'); g.addColorStop(0.3, 'rgba(255,240,150,.6)'); g.addColorStop(1, 'rgba(255,220,120,0)');
+    hx.fillStyle = g; hx.beginPath(); hx.arc(sx, sy, 140, 0, 7); hx.fill();
+    for (const p of hpart) { p.y -= 0.15 * k * (0.5 + p.v); p.x += Math.sin(t * 0.0005 + p.f) * 0.2; if (p.y < -5) p.y = hh + 5;
+      hx.fillStyle = `rgba(255,255,255,${0.25 + 0.3 * p.s})`; hx.beginPath(); hx.arc(p.x, p.y, 1 + p.s * 2, 0, 7); hx.fill(); }
+  } else if (fx === 'ballong') {
+    const F = ['#ff5d8f', '#ffd23f', '#5dd9ff', '#7dff8a', '#ff9f43', '#c58bff'];
+    hpart.forEach((p, n) => { p.y -= (0.3 + p.v * 0.5) * k; p.x += Math.sin(t * 0.001 + p.f) * 0.3; if (p.y < -60) { p.y = hh + 40; p.x = Math.random() * hw; }
+      const r = 12 + p.s * 10; hx.globalAlpha = 0.55;
+      hx.strokeStyle = 'rgba(255,255,255,.6)'; hx.lineWidth = 1; hx.beginPath(); hx.moveTo(p.x, p.y + r); hx.quadraticCurveTo(p.x + 5, p.y + r + 15, p.x, p.y + r + 30); hx.stroke();
+      hx.fillStyle = F[n % F.length]; hx.beginPath(); hx.ellipse(p.x, p.y, r * 0.85, r, 0, 0, 7); hx.fill();
+      hx.fillStyle = 'rgba(255,255,255,.5)'; hx.beginPath(); hx.arc(p.x - r * 0.3, p.y - r * 0.35, r * 0.2, 0, 7); hx.fill(); hx.globalAlpha = 1; });
+  } else if (fx === 'sommerfugl' || fx === 'hjerter' || fx === 'blader' || fx === 'flaggermus') {
+    if (fx === 'flaggermus') {
+      hx.fillStyle = 'rgba(255,250,220,.85)'; hx.beginPath(); hx.arc(hw * 0.82, hh * 0.1, 34, 0, 7); hx.fill();
+      hx.fillStyle = 'rgba(58,37,82,.9)'; hx.beginPath(); hx.arc(hw * 0.82 + 12, hh * 0.1 - 6, 30, 0, 7); hx.fill();
+      for (let n = 0; n < 5; n++) { const fy = hh * (0.75 + n * 0.06), fxp = ((t * 0.01 * (n + 1)) % (hw + 400)) - 200;
+        hx.fillStyle = 'rgba(200,190,230,.06)'; hx.beginPath(); hx.ellipse(fxp, fy, 260, 50, 0, 0, 7); hx.fill(); }
+    }
+    const E = { sommerfugl: ['🦋', '🦋', '🍃', '🌼'], hjerter: ['💗', '💕', '💖', '🌸'], blader: ['🍂', '🍁', '🍂', '🍃'], flaggermus: ['🦇'] }[fx];
+    hpart.forEach((p, n) => {
+      if (fx === 'blader') { p.y += (0.4 + p.v * 0.5) * k; p.x += Math.sin(t * 0.001 + p.f) * 0.8; p.rot += 0.01 * k; if (p.y > hh + 30) { p.y = -30; p.x = Math.random() * hw; } }
+      else if (fx === 'hjerter') { p.y -= (0.25 + p.v * 0.35) * k; p.x += Math.sin(t * 0.0012 + p.f) * 0.5; if (p.y < -30) { p.y = hh + 30; p.x = Math.random() * hw; } }
+      else if (fx === 'flaggermus') { p.x += (0.6 + p.v) * k; p.y += Math.sin(t * 0.003 + p.f) * 0.8; if (p.x > hw + 40) { p.x = -40; p.y = Math.random() * hh * 0.6; } }
+      else { p.x += Math.sin(t * 0.0007 + p.f) * 0.9 + 0.2; p.y += Math.cos(t * 0.0011 + p.f * 2) * 0.6; if (p.x > hw + 30) p.x = -30; if (p.y < -30) p.y = hh; if (p.y > hh + 30) p.y = 0; }
+      const str = 16 + p.s * 16;
+      hx.save(); hx.translate(p.x, p.y);
+      if (fx === 'blader') hx.rotate(p.rot);
+      if (fx === 'sommerfugl' || fx === 'flaggermus') hx.scale(0.6 + 0.4 * Math.abs(Math.sin(t * 0.012 + p.f)), 1);
+      hx.globalAlpha = fx === 'flaggermus' ? 0.55 : 0.6; hx.font = `${str}px ${EMOJIFONT}`; hx.fillText(E[n % E.length], 0, 0); hx.restore();
+    });
+    hx.globalAlpha = 1;
+  } else if (fx === 'glitter' || fx === 'stjerner' || fx === 'nordlys') {
+    if (fx === 'nordlys') {
+      for (let b = 0; b < 3; b++) {
+        hx.beginPath(); const y0 = hh * (0.12 + b * 0.09);
+        for (let x = 0; x <= hw; x += 20) { const y = y0 + Math.sin(x * 0.006 + t * 0.0004 * (b + 1) + b) * 40 + Math.sin(x * 0.015 + t * 0.0007) * 12; x ? hx.lineTo(x, y) : hx.moveTo(x, y); }
+        hx.lineTo(hw, y0 + 220); hx.lineTo(0, y0 + 220); hx.closePath();
+        const g = hx.createLinearGradient(0, y0 - 40, 0, y0 + 200);
+        const col = ['80,255,170', '120,200,255', '200,120,255'][b];
+        g.addColorStop(0, `rgba(${col},0)`); g.addColorStop(0.2, `rgba(${col},${0.22 + 0.08 * Math.sin(t * 0.001 + b)})`); g.addColorStop(1, `rgba(${col},0)`);
+        hx.fillStyle = g; hx.fill();
+      }
+    }
+    hpart.forEach(p => {
+      const a = fx === 'glitter' ? Math.max(0, Math.sin(t * 0.002 * (0.5 + p.v) + p.f)) : 0.4 + 0.5 * Math.abs(Math.sin(t * 0.001 * (0.3 + p.v) + p.f));
+      hx.fillStyle = fx === 'glitter' ? (p.s > 0.5 ? `rgba(255,215,120,${a})` : `rgba(140,230,255,${a * 0.8})`) : `rgba(255,255,255,${a * (0.4 + p.s * 0.6)})`;
+      const r = fx === 'glitter' ? 1 + p.s * 2.5 : 0.6 + p.s * 1.6;
+      hx.beginPath(); hx.arc(p.x, p.y, r, 0, 7); hx.fill();
+      if (fx === 'glitter' && a > 0.85) { hx.fillRect(p.x - r * 3, p.y - 0.5, r * 6, 1); hx.fillRect(p.x - 0.5, p.y - r * 3, 1, r * 6); }
+    });
+    if (fx === 'stjerner') {
+      const p = hpart[0]; const syk = (t % 9000) / 9000;
+      if (syk < 0.12) { const e = syk / 0.12, sx = hw * (0.2 + p.f * 0.08) + e * 300, sy = hh * 0.1 + e * 150;
+        const g = hx.createLinearGradient(sx - 80, sy - 40, sx, sy); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, `rgba(255,255,255,${1 - e})`);
+        hx.strokeStyle = g; hx.lineWidth = 2; hx.beginPath(); hx.moveTo(sx - 80, sy - 40); hx.lineTo(sx, sy); hx.stroke(); }
+      hx.globalAlpha = 0.5; hx.font = `48px ${EMOJIFONT}`; hx.fillText('🪐', hw * 0.86, hh * 0.12 + Math.sin(t * 0.0005) * 6); hx.globalAlpha = 1;
+    }
+  } else if (fx === 'regn') {
+    hx.strokeStyle = 'rgba(200,220,255,.35)'; hx.lineWidth = 1.2;
+    for (const p of hpart) { p.y += (9 + p.v * 6) * k; p.x += 2.2 * k; if (p.y > hh) { p.y = -20; p.x = Math.random() * hw - 100; }
+      hx.beginPath(); hx.moveTo(p.x, p.y); hx.lineTo(p.x - 4, p.y - 14 - p.s * 8); hx.stroke(); }
+    if (t > nesteLyn) { lyn = 1; nesteLyn = t + 7000 + Math.random() * 9000; }
+    if (lyn > 0) { hx.fillStyle = `rgba(230,240,255,${lyn * 0.22})`; hx.fillRect(0, 0, hw, hh); lyn -= 0.03 * k; }
+  } else if (fx === 'sno') {
+    hx.fillStyle = 'rgba(255,255,240,.9)'; hx.beginPath(); hx.arc(hw * 0.85, hh * 0.09, 26, 0, 7); hx.fill();
+    for (const p of hpart) { p.y += (0.5 + p.v * 0.9) * k; p.x += Math.sin(t * 0.001 + p.f) * 0.5; if (p.y > hh + 5) { p.y = -5; p.x = Math.random() * hw; }
+      hx.fillStyle = `rgba(255,255,255,${0.4 + p.s * 0.5})`; hx.beginPath(); hx.arc(p.x, p.y, 1.2 + p.s * 2.6, 0, 7); hx.fill(); }
+  } else if (fx === 'bobler') {
+    for (let s = 0; s < 4; s++) { hx.fillStyle = 'rgba(255,255,255,.05)'; hx.beginPath(); const x0 = hw * (0.15 + s * 0.25) + Math.sin(t * 0.0003 + s) * 40;
+      hx.moveTo(x0, 0); hx.lineTo(x0 + 60, 0); hx.lineTo(x0 + 160, hh); hx.lineTo(x0 + 20, hh); hx.fill(); }
+    hx.strokeStyle = 'rgba(255,255,255,.45)'; hx.lineWidth = 1.2;
+    for (const p of hpart) { p.y -= (0.4 + p.v * 0.8) * k; p.x += Math.sin(t * 0.002 + p.f) * 0.4; if (p.y < -10) { p.y = hh + 10; p.x = Math.random() * hw; }
+      hx.beginPath(); hx.arc(p.x, p.y, 2 + p.s * 6, 0, 7); hx.stroke(); }
+    const fy = hh * 0.85, fxp = ((t * 0.03) % (hw + 200)) - 100;
+    hx.globalAlpha = 0.5; hx.font = `30px ${EMOJIFONT}`; hx.save(); hx.translate(fxp, fy + Math.sin(t * 0.002) * 10); hx.scale(-1, 1); hx.fillText('🐟', 0, 0); hx.restore(); hx.globalAlpha = 1;
+  }
+  // fest-partikler
+  if (festPart.length) {
+    hx.font = `24px ${EMOJIFONT}`;
+    festPart = festPart.filter(p => p.liv > 0);
+    for (const p of festPart) { p.x += p.vx * k; p.y += p.vy * k; p.vy += 0.12 * k; p.rot += p.vr * k; p.liv -= 0.006 * k;
+      hx.save(); hx.translate(p.x, p.y); hx.rotate(p.rot); hx.globalAlpha = Math.min(1, p.liv * 2); hx.font = `${p.str}px ${EMOJIFONT}`; hx.fillText(p.e, 0, 0); hx.restore(); }
+    hx.globalAlpha = 1;
+  }
+}
+
+
+// ---------- Hovedløkka ----------
+let forrige = performance.now();
+function løkke(t) {
+  const dt = Math.min(50, t - forrige); forrige = t;
+  if (B) {
+    const a = 1 - Math.exp(-dt / 60);
+    for (let i = 0; i < B.rør.length; i++) {
+      const mål = i === valgt ? (S.modus === 'flasker' ? 0.5 : 0.55) : 0;
+      løft[i] += (mål - løft[i]) * a;
+      const km = ferdigRor(B.rør[i]) && !(anim && anim.j === i) ? 1 : 0;
+      kork[i] += (km - kork[i]) * (1 - Math.exp(-dt / 140));
+      bølge[i] *= Math.exp(-dt / 500);
+    }
+    gnister = gnister.filter(p => (p.liv -= 0.022 * dt / 16) > 0);
+    for (const p of gnister) { p.x += p.vx * dt / 16; p.y += p.vy * dt / 16; p.vy += 0.08 * dt / 16; p.vx *= 0.97; }
+    if (B.ferdig && !vinnVist && t >= vinnTid) visVinn();
+    tegnBrett(t);
+  }
+  tegnHimmel(t, dt);
+  requestAnimationFrame(løkke);
+}
+
+window.addEventListener('resize', () => { tilpassHimmel(); startHimmel(); tilpass(); });
+
+// ---------- Start ----------
+tilpassHimmel();
+{ const m = M(); startNivå(m.nivå || 1, m.variant || 0, lagret[S.modus]); }
+if (!S.startVist) $('start').classList.remove('skjult');
+requestAnimationFrame(løkke);
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+// for automatisk testing
+window.__s = { lagBrett, løs, gjørTrekk, startNivå, byttModus, get B() { return B; }, get anim() { return anim; }, get pos() { return pos; } };
+</script>
+</body>
+</html>
