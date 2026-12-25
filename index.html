@@ -24,6 +24,11 @@
   .ikonknapp { border: none; background: var(--knapp); color: var(--tekst); font-size: 1.3rem;
                width: 44px; height: 44px; border-radius: 14px; cursor: pointer; flex: none; }
   #modusKnapp { width: auto; padding: 0 12px; font-size: 1rem; font-weight: 700; }
+  .hjelpknapp { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 0; background: #ffd23f; color: #3a2a00;
+                font: 800 1.6rem/1 system-ui, sans-serif; cursor: pointer;
+                box-shadow: inset -3px -4px 6px rgba(0,0,0,.2), 0 3px 6px rgba(0,0,0,.25); }
+  .hjelpknapp:active { transform: scale(.95); }
+  @media (max-width: 430px) { .info { font-size: .85rem; } header { gap: 6px; } .ikonknapp, .hjelpknapp { width: 40px; height: 40px; } #modusKnapp { padding: 0 9px; font-size: .92rem; } }
   #melding { text-align: center; font-size: .98rem; min-height: 2.6em; padding: 4px 10px 0;
              opacity: .95; transition: opacity .6s; line-height: 1.3; }
   #brettboks { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; }
@@ -56,9 +61,22 @@
   .moduser { display: flex; gap: 12px; margin: 12px 0 4px; }
   .moduser button { flex: 1; margin: 0; padding: 16px 8px; font-size: 1.1rem; line-height: 1.3; }
   .moduser button span { display: block; font-size: 2.4rem; }
-  .hjelp { text-align: left; }
-  .hjelp p { display: flex; gap: 10px; }
-  .hjelp p span:first-child { font-size: 1.4rem; flex: none; width: 1.8rem; text-align: center; }
+  .hjelp { text-align: left; padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+  .hjelp .topp { display: flex; align-items: center; justify-content: space-between; padding: 18px 18px 0; }
+  .hjelp .topp h2 { margin: 0; }
+  .hjelp .x { width: 40px; height: 40px; margin: 0; padding: 0; border-radius: 50%; background: #ece8df; color: #333; font-size: 1.1rem; }
+  .faner { display: flex; gap: 6px; padding: 12px 18px 4px; overflow-x: auto; flex: none; }
+  .faner button { flex: none; width: auto; margin: 0; padding: 8px 13px; border-radius: 20px; font-size: .92rem;
+                  background: transparent; border: 2px solid #d8d2c4; color: #444; }
+  .faner button[aria-selected=true] { background: #2a2350; border-color: #2a2350; color: #fff; }
+  .fane { padding: 4px 18px 14px; overflow-y: auto; flex: 1; min-height: 0; }
+  .fane h3 { margin: 14px 0 4px; }
+  .fane ul { padding-left: 20px; margin: 4px 0; } .fane li { margin: 0 0 8px; line-height: 1.45; }
+  .fane p.r { display: flex; gap: 10px; }
+  .fane p.r span:first-child { font-size: 1.4rem; flex: none; width: 1.8rem; text-align: center; }
+  .sig { margin: 0; padding: 10px 18px 14px; border-top: 1px solid #e6e0d3; text-align: right; font-weight: 700;
+         color: #8a8476; letter-spacing: .02em; flex: none; }
+  .hjelp .knapper { padding: 0 18px 12px; flex: none; }
   .nivaaer { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 6px; max-height: 200px;
              overflow: auto; padding: 2px; }
   .nivaaer button { margin: 0; padding: 8px 2px; font-size: .95rem; background: #ece8df; color: #333; }
@@ -71,6 +89,7 @@
   <header>
     <button class="ikonknapp" id="modusKnapp" title="Bytt mellom flasker og muttere">🧪 Flasker</button>
     <div class="info"><b id="nivaa">Nivå 1</b><br><span id="tema">Solskinn</span></div>
+    <button class="hjelpknapp" id="hjelpKnapp" aria-label="Hjelp og informasjon" title="Hjelp og informasjon">?</button>
     <button class="ikonknapp" id="menyKnapp" aria-label="Meny">☰</button>
   </header>
   <div id="melding"></div>
@@ -140,19 +159,55 @@
   </div>
 </div>
 
-<!-- Hjelp -->
+<!-- Om spillet: hjelp i faner -->
 <div id="hjelp" class="lag skjult">
   <div class="kort hjelp">
-    <h2 style="text-align:center">Slik spiller du</h2>
-    <p><span>👆</span><span>Trykk på en flaske (eller bolt) for å løfte den. Trykk så der du vil helle (eller skru) fargen.</span></p>
-    <p><span>🎨</span><span>Du kan bare legge en farge oppå den samme fargen, eller i en tom flaske. Det er plass til fire i hver.</span></p>
-    <p><span>✅</span><span>Når alle flaskene har bare én farge, er brettet løst. Fulle flasker får kork.</span></p>
-    <p><span>↶</span><span>«Angre» tar tilbake siste trekk, så mange ganger du vil. «På nytt» starter brettet fra begynnelsen.</span></p>
-    <p><span>💡</span><span>«Hint» viser et lurt trekk. «➕» gir deg én ekstra tom flaske per brett.</span></p>
-    <p><span>🔩</span><span>Muttere fungerer akkurat likt, bare med fargede muttere på bolter.</span></p>
-    <p><span>🌿</span><span>Alle brett kan løses. Ingen klokke og ingen hast. Hvert 5. nivå etter 10 er en rolig pustepause.</span></p>
-    <p><span>⏪</span><span>I menyen kan du gå tilbake 1 eller 3 nivåer, velge nivå, eller starte på nytt med helt nye brett.</span></p>
-    <button id="hjelpLukk">Skjønner!</button>
+    <div class="topp"><h2>Om Sorter</h2><button class="x" id="hjelpX" aria-label="Lukk">✕</button></div>
+    <div class="faner" role="tablist">
+      <button role="tab" data-f="spill" aria-selected="true">Slik spiller du</button>
+      <button role="tab" data-f="knapper">Knapper og meny</button>
+      <button role="tab" data-f="ide">Hva går det ut på</button>
+      <button role="tab" data-f="tips">Tips</button>
+    </div>
+    <div class="fane" data-p="spill">
+      <p class="r"><span>👆</span><span>Trykk på en flaske for å løfte den. Trykk så på flasken du vil helle fargen over i.</span></p>
+      <p class="r"><span>🎨</span><span>Du kan bare helle oppå den samme fargen, eller i en tom flaske. Det er plass til fire i hver.</span></p>
+      <p class="r"><span>🌊</span><span>Hele fargen øverst følger med, så langt det er plass. Resten blir liggende igjen.</span></p>
+      <p class="r"><span>✅</span><span>Når hver flaske har bare én farge (eller er tom), er brettet løst. Fulle flasker får kork.</span></p>
+      <p class="r"><span>🔩</span><span>Muttere fungerer akkurat likt: trykk på en bolt, så på bolten mutterne skal skrus over på. Ferdige bolter får en stjerne.</span></p>
+      <p class="r"><span>🔁</span><span>Trykker du på samme flaske igjen, settes den ned. Trykker du på en flaske det ikke går an å helle i, rister den forsiktig.</span></p>
+    </div>
+    <div class="fane" data-p="knapper" hidden>
+      <p class="r"><span>🧪</span><span><b>Flasker / Muttere</b> øverst til venstre bytter spill. Hvert spill husker sitt eget nivå og brett.</span></p>
+      <p class="r"><span>↶</span><span><b>Angre</b> tar tilbake siste trekk, så mange ganger du vil.</span></p>
+      <p class="r"><span>⟲</span><span><b>På nytt</b> starter brettet fra begynnelsen.</span></p>
+      <p class="r"><span>💡</span><span><b>Hint</b> viser et lurt trekk: flasken som lyser, og en pil der fargen skal. Har brettet låst seg, sier hintet fra.</span></p>
+      <p class="r"><span>➕</span><span><b>Flaske / Bolt</b> gir én ekstra tom flaske eller bolt per brett.</span></p>
+      <p class="r"><span>☰</span><span><b>Menyen</b>: gå 1 eller 3 nivåer tilbake, 1 fram, få et nytt brett på samme nivå, velg blant alle nivåer du har nådd, eller start med helt nye brett. Her slår du også lyden av og på.</span></p>
+      <p class="r"><span>🔣</span><span><b>Tegn på fargene</b> (i menyen) setter et lite tegn på hver farge. Det hjelper hvis to farger er vanskelige å skille.</span></p>
+      <p class="r"><span>💾</span><span>Spillet husker hvor du var, også om du lukker det. Alt lagres bare på denne enheten.</span></p>
+    </div>
+    <div class="fane" data-p="ide" hidden>
+      <h3>Et rolig sorteringsspill</h3>
+      <p>Målet er enkelt: hver flaske skal ha bare én farge. Det er ingen klokke og ingen poeng som haster. Ta den tiden du vil.</p>
+      <h3>Alltid en løsning</h3>
+      <p>Maskinen blander fargene og løser brettet selv før du får det. Derfor går hvert eneste brett an å løse, og det finnes uendelig mange av dem.</p>
+      <h3>Gradvis litt mer</h3>
+      <p>Nivå 1 har 3 farger og 5 flasker. For hvert tredje nivå kommer en farge til, helt opp til 12 farger fra nivå 28, men det er alltid to tomme flasker. Hvert femte nivå etter nivå 10 er en pustepause med et lettere brett.</p>
+      <h3>Stemninger</h3>
+      <p>Bakgrunnen skifter mellom 12 stemninger, fra solskinn og sirkus til spøkelsesslott, stormnatt og nordlys.</p>
+    </div>
+    <div class="fane" data-p="tips" hidden>
+      <ul>
+        <li><b>Spar de tomme flaskene.</b> En tom flaske er det mest verdifulle du har. Bruk den bare når du ser hva den skal brukes til.</li>
+        <li><b>Hell oppå samme farge først.</b> Det koster ingen plass og rydder ofte opp i to flasker samtidig.</li>
+        <li><b>Grav fram én farge om gangen.</b> Velg en farge som ligger nær toppen i mange flasker, og samle den.</li>
+        <li><b>Se nedover.</b> Fargene i bunnen bestemmer hvilke flasker som til slutt blir ferdige. En flaske med en farge i bunnen er et godt sted å samle den fargen.</li>
+        <li><b>Står du fast?</b> Angre noen trekk, eller trykk på Hint. Ekstraflasken er der også, én gang per brett.</li>
+      </ul>
+    </div>
+    <div class="knapper"><button id="hjelpLukk">Skjønner!</button></div>
+    <p class="sig" id="sig">Et Enur-spill · versjon 1.0</p>
   </div>
 </div>
 
@@ -166,6 +221,7 @@
    eller i en tom flaske. Maskinen blander brettene selv og løser
    hvert brett før du får det, så alle brett kan alltid løses.
    ===================================================================== */
+const VERSJON = '1.0';   // økes ved hver endring som legges ut
 
 // ===LOGIKK START===
 // ---------- Tilfeldige tall som kan gjentas (samme frø = samme brett) ----------
@@ -842,9 +898,18 @@ $('mNyFra1').onclick = () => {
 $('mNyHer').onclick = () => { lukk(); S.frø = Math.floor(Math.random() * 1e9); lagret = { flasker: null, muttere: null }; startNivå(M().nivå, 0); };
 $('mLyd').onclick = () => { S.lyd = !S.lyd; lagre(); åpneMeny(); };
 $('mTegn').onclick = () => { S.tegn = !S.tegn; lagre(); åpneMeny(); };
-$('mHjelp').onclick = () => { lukk(); $('hjelp').classList.remove('skjult'); };
-$('hjelpLukk').onclick = () => { $('hjelp').classList.add('skjult'); S.hjelpVist = true; lagre(); };
-function velgStart(m) { $('start').classList.add('skjult'); S.startVist = true; if (S.modus !== m) byttModus(m); lagre(); if (!S.hjelpVist) $('hjelp').classList.remove('skjult'); }
+function åpneHjelp(f) { visFane(f || 'spill'); $('hjelp').classList.remove('skjult'); }
+function visFane(f) {
+  document.querySelectorAll('.faner button').forEach(b => b.setAttribute('aria-selected', b.dataset.f === f));
+  document.querySelectorAll('.fane').forEach(p => p.hidden = p.dataset.p !== f);
+}
+document.querySelectorAll('.faner button').forEach(b => b.onclick = () => visFane(b.dataset.f));
+function lukkHjelp() { $('hjelp').classList.add('skjult'); S.hjelpVist = true; lagre(); }
+$('hjelpLukk').onclick = lukkHjelp; $('hjelpX').onclick = lukkHjelp;
+$('hjelpKnapp').onclick = () => åpneHjelp('spill');
+$('mHjelp').onclick = () => { lukk(); åpneHjelp('spill'); };
+$('sig').textContent = 'Et Enur-spill · versjon ' + VERSJON;
+function velgStart(m) { $('start').classList.add('skjult'); S.startVist = true; if (S.modus !== m) byttModus(m); lagre(); if (!S.hjelpVist) åpneHjelp('spill'); }
 $('velgFlasker').onclick = () => velgStart('flasker');
 $('velgMuttere').onclick = () => velgStart('muttere');
 // ---------- Bakgrunn med vær og stemning ----------

@@ -2,6 +2,8 @@
 
 **Adresse:** https://enurpriv.github.io/sorter/
 
+**Delekopi (til andre):** https://sorter.enurr.workers.dev
+
 ## Hva programmet gjør
 Et rolig sorteringsspill med to varianter i samme app:
 
@@ -24,8 +26,13 @@ Reglene er de samme: en farge kan bare legges oppå den samme fargen, eller i en
 | `manifest.json` | Navn, farge og ikon når spillet installeres som app |
 | `sw.js` | Gjør at spillet kan installeres og spilles uten internett |
 | `icon-192.png`, `icon-512.png` | App-ikonet |
+| `.github/workflows/del-cloudflare.yml` | Lager delekopien og legger den ut på Cloudflare av seg selv ved hver fletting |
 
 ## Status
-Første versjon, ferdig og spillbar. Kan installeres som app på mobilen.
+**Versjon 1.0** (står nederst i hjelpevinduet under den gule «?»-knappen). Tallet økes ved hver endring som legges ut.
+
+Ferdig og spillbar. Kan installeres som app på mobilen.
+
+25.12.2026: Versjon 1.0 – gul «?»-knapp oppe til høyre med hjelp i fire faner (slik spiller du, knapper og meny, hva går det ut på, tips), signaturen «Et Enur-spill» med versjon, og automatisk delekopi på Cloudflare uten spor av GitHub.
 
 Del av Runes programsamling – se startsiden https://enurpriv.github.io
