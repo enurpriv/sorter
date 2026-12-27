@@ -17,6 +17,7 @@ Reglene er de samme: en farge kan bare legges oppå den samme fargen, eller i en
 - **12 stemninger:** solskinn, sirkus, skog, skattegrotte, kjærlighet, stormnatt, spøkelsesslott, julenatt, verdensrommet, havbunnen, høstkveld og nordlys.
 - **Ingen stress:** ingen klokke. «Angre» så mange ganger du vil, «På nytt» starter brettet fra begynnelsen, «Hint» viser et lurt trekk, og «➕» gir én ekstra tom flaske per brett.
 - I menyen kan du gå tilbake ett eller tre nivåer, velge nivå, lage et nytt brett på samme nivå, eller starte på nytt med helt nye brett. Spillet husker hvor du var i hver variant.
+- **💬 Gi tilbakemelding** nederst i «?»-vinduet: feil, forslag, ros eller annet, med valgfri e-post. Sendes til en egen mottaker og blir en sak i et privat repo. Ingenting fra spillet følger med.
 - Valg i menyen: lyd av/på, og tegn på fargene (hjelper hvis to farger er vanskelige å skille).
 
 ## Filer
@@ -29,15 +30,17 @@ Reglene er de samme: en farge kan bare legges oppå den samme fargen, eller i en
 | `.github/workflows/del-cloudflare.yml` | Lager delekopien og legger den ut på Cloudflare av seg selv ved hver fletting |
 
 ## Status
-**Versjon 1.1** (står nederst i hjelpevinduet under den gule «?»-knappen). Tallet økes ved hver endring som legges ut.
+**Versjon 1.2** (står nederst i hjelpevinduet under den gule «?»-knappen). Tallet økes ved hver endring som legges ut.
 
 Ferdig og spillbar. Kan installeres som app på mobilen.
 
 25.12.2026: Versjon 1.0 – gul «?»-knapp oppe til høyre med hjelp i fire faner (slik spiller du, knapper og meny, hva går det ut på, tips), signaturen «Et Enur-spill» med versjon, og automatisk delekopi på Cloudflare uten spor av GitHub.
 
+27.12.2026: Versjon 1.2 – knapp for tilbakemelding nederst i «?»-vinduet, og ny hjelpefane «Personvern». «Skjønner!» er fjernet, for ✕ gjør det samme.
+
 Del av Runes programsamling – se startsiden https://enurpriv.github.io
 
 ## Besøkstelling (fra versjon 1.1)
 Bare delekopien teller besøk, med Cloudflare Web Analytics (sidevisninger, land og type enhet, ikke hvem).
-Jobben `.github/workflows/del-cloudflare.yml` setter inn kodelinjen og en linje i hjelpen der `index.html` har merkene `telling-hjelp` og `telling-kode`.
+Jobben `.github/workflows/del-cloudflare.yml` setter inn kodelinjen og et avsnitt under «Personvern» i hjelpen der `index.html` har merkene `telling-hjelp` og `telling-kode`.
 Adressen på GitHub teller ingenting. Tom `TELLEKODE` i jobben slår tellingen av.
