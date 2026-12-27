@@ -207,7 +207,7 @@
       </ul>
     </div>
     <div class="knapper"><button id="hjelpLukk">Skjønner!</button></div>
-    <p class="sig" id="sig">Et Enur-spill · versjon 1.0</p>
+    <!-- telling-hjelp --><p class="sig" id="sig">Et Enur-spill · versjon 1.1</p>
   </div>
 </div>
 
@@ -221,7 +221,7 @@
    eller i en tom flaske. Maskinen blander brettene selv og løser
    hvert brett før du får det, så alle brett kan alltid løses.
    ===================================================================== */
-const VERSJON = '1.0';   // økes ved hver endring som legges ut
+const VERSJON = '1.1';   // økes ved hver endring som legges ut
 
 // ===LOGIKK START===
 // ---------- Tilfeldige tall som kan gjentas (samme frø = samme brett) ----------
@@ -1055,5 +1055,6 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) naviga
 // for automatisk testing
 window.__s = { lagBrett, løs, gjørTrekk, startNivå, byttModus, get B() { return B; }, get anim() { return anim; }, get pos() { return pos; } };
 </script>
+<!-- telling-kode -->
 </body>
 </html>
