@@ -36,11 +36,11 @@ Ferdig og spillbar. Kan installeres som app på mobilen.
 
 25.12.2026: Versjon 1.0 – gul «?»-knapp oppe til høyre med hjelp i fire faner (slik spiller du, knapper og meny, hva går det ut på, tips), signaturen «Et Enur-spill» med versjon, og automatisk delekopi på Cloudflare uten spor av GitHub.
 
-27.12.2026: Versjon 1.2 – knapp for tilbakemelding nederst i «?»-vinduet. «Skjønner!» er fjernet, for ✕ gjør det samme.
+27.12.2026: Versjon 1.2 – knapp for tilbakemelding nederst i «?»-vinduet, og ny hjelpefane «Personvern». «Skjønner!» er fjernet, for ✕ gjør det samme.
 
 Del av Runes programsamling – se startsiden https://enurpriv.github.io
 
 ## Besøkstelling (fra versjon 1.1)
 Bare delekopien teller besøk, med Cloudflare Web Analytics (sidevisninger, land og type enhet, ikke hvem).
-Jobben `.github/workflows/del-cloudflare.yml` setter inn kodelinjen og en linje i hjelpen der `index.html` har merkene `telling-hjelp` og `telling-kode`.
+Jobben `.github/workflows/del-cloudflare.yml` setter inn kodelinjen og et avsnitt under «Personvern» i hjelpen der `index.html` har merkene `telling-hjelp` og `telling-kode`.
 Adressen på GitHub teller ingenting. Tom `TELLEKODE` i jobben slår tellingen av.
