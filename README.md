@@ -30,6 +30,8 @@ Reglene er de samme: en farge kan bare legges oppå den samme fargen, eller i en
 | `.github/workflows/del-cloudflare.yml` | Lager delekopien og legger den ut på Cloudflare av seg selv ved hver fletting |
 
 ## Status
+Versjon 1.7 (2.1.2027): hjelpevinduet er bredere på PC, og fanene går over flere linjer, så alle er synlige på både PC og mobil.
+
 Versjon 1.6 (1.1.2027): ny hjelpefane «Vis på TV», som forklarer hvordan skjermen vises på TV fra telefon og nettbrett.
 
 Versjon 1.5 (30.12.2026): ny hjelpefane «Hvem står bak?», med lenke til Enurs verksted.
@@ -38,7 +40,7 @@ Versjon 1.4 (30.12.2026): «Hvem har laget dette?» nederst i hjelpefanen «Pers
 
 Versjon 1.3 (29.12.2026): 👍 tommel opp ved siden av tilbakemeldingsknappen under «?». Bare programnavnet sendes, og nettleseren husker at den er gitt.
 
-**Versjon 1.6** (står nederst i hjelpevinduet under den gule «?»-knappen). Tallet økes ved hver endring som legges ut.
+**Versjon 1.7** (står nederst i hjelpevinduet under den gule «?»-knappen). Tallet økes ved hver endring som legges ut.
 
 Ferdig og spillbar. Kan installeres som app på mobilen.
 
