@@ -29,6 +29,18 @@
                 box-shadow: inset -3px -4px 6px rgba(0,0,0,.2), 0 3px 6px rgba(0,0,0,.25); }
   .hjelpknapp:active { transform: scale(.95); }
   @media (max-width: 430px) { .info { font-size: .85rem; } header { gap: 6px; } .ikonknapp, .hjelpknapp { width: 40px; height: 40px; } #modusKnapp { padding: 0 9px; font-size: .92rem; } }
+  /* Språk: øverst på brede skjermer, ellers i menyen og på velkomstkortet */
+  .spr { display: inline-flex; flex: none; background: rgba(0,0,0,.28); border-radius: 23px; padding: 3px; }
+  .spr button, .kort .spr button { display: flex; align-items: center; justify-content: center; gap: 8px; width: auto; min-height: 40px; margin: 0; padding: 0 12px; border: 0; border-radius: 20px;
+                background: none; color: #fff; font: 600 .95rem system-ui, sans-serif; cursor: pointer; }
+  .spr button[aria-pressed=true], .kort .spr button[aria-pressed=true] { background: #fffdf7; color: #222; }
+  .spr svg { width: 23px; height: 17px; border-radius: 2px; flex: none; }
+  .kort .spr { background: #ece8df; margin-top: 10px; }
+  .kort .spr button { color: #333; }
+  .kort .spr button[aria-pressed=true] { background: #2a2350; color: #fff; }
+  @media (max-width: 640px) { header .spr { display: none; } }
+  @media (max-width: 430px) { nav { gap: 6px; } nav button[id] { font-size: .86rem; padding: 12px 2px; } }
+  @media (max-width: 350px) { nav button[id] { font-size: .76rem; } }
   #melding { text-align: center; font-size: .98rem; min-height: 2.6em; padding: 4px 10px 0;
              opacity: .95; transition: opacity .6s; line-height: 1.3; }
   #brettboks { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; }
@@ -117,6 +129,7 @@
   <header>
     <button class="ikonknapp" id="modusKnapp" title="Bytt mellom flasker og muttere">🧪 Flasker</button>
     <div class="info"><b id="nivaa">Nivå 1</b><br><span id="tema">Solskinn</span></div>
+    <div class="spr" role="group" aria-label="Språk"></div>
     <button class="hjelpknapp" id="hjelpKnapp" aria-label="Hjelp og informasjon" title="Hjelp og informasjon">?</button>
     <button class="ikonknapp" id="menyKnapp" aria-label="Meny">☰</button>
   </header>
@@ -141,6 +154,7 @@
       <button id="velgMuttere" class="sek"><span>🔩</span>Muttere</button>
     </div>
     <p class="liten">Du kan bytte når du vil med knappen øverst til venstre.</p>
+    <div class="spr" role="group" aria-label="Språk"></div>
   </div>
 </div>
 
@@ -178,8 +192,9 @@
     <h3>Nytt spill</h3>
     <p class="liten">Lager helt nye brett på alle nivåer.</p>
     <button id="mNyFra1" class="sek">Nye brett fra nivå 1</button>
-    <button id="mNyHer" class="sek">Nye brett, bli på nivå <span id="mHerNr">1</span></button>
+    <button id="mNyHer" class="sek">Nye brett</button>
     <h3>Innstillinger</h3>
+    <div class="spr" role="group" aria-label="Språk"></div>
     <button id="mLyd" class="sek">🔊 Lyd: på</button>
     <button id="mTegn" class="sek">🔣 Tegn på fargene: av</button>
     <button id="mHjelp" class="sek">❓ Slik spiller du</button>
@@ -216,6 +231,7 @@
       <p class="r"><span>➕</span><span><b>Flaske / Bolt</b> gir én ekstra tom flaske eller bolt per brett.</span></p>
       <p class="r"><span>☰</span><span><b>Menyen</b>: gå 1 eller 3 nivåer tilbake, 1 fram, få et nytt brett på samme nivå, velg blant alle nivåer du har nådd, eller start med helt nye brett. Her slår du også lyden av og på.</span></p>
       <p class="r"><span>🔣</span><span><b>Tegn på fargene</b> (i menyen) setter et lite tegn på hver farge. Det hjelper hvis to farger er vanskelige å skille.</span></p>
+      <p class="r"><span>🌐</span><span><b>Språk</b>: flaggene i menyen bytter mellom norsk og svensk, også midt i et brett. Spillet husker valget.</span></p>
       <p class="r"><span>💾</span><span>Spillet husker hvor du var, også om du lukker det. Alt lagres bare på denne enheten.</span></p>
     </div>
     <div class="fane" data-p="ide" hidden>
@@ -249,7 +265,7 @@
     <div class="fane" data-p="personvern" hidden>
       <p><b>Vi henter ikke inn opplysninger som kan knyttes til deg som person.</b> Eneste unntak er det du selv velger å skrive i en tilbakemelding.</p>
       <h3>Det som blir på din enhet</h3>
-      <p>Nivåene, brettene og innstillingene dine lagres bare i nettleseren din. Ingen andre ser det.</p>
+      <p>Nivåene, brettene, språket og innstillingene dine lagres bare i nettleseren din. Ingen andre ser det.</p>
       <!-- telling-hjelp -->
       <h3>Hvis du sender en tilbakemelding</h3>
       <p>Da får vi det du skriver, sammen med programnavn, versjon, nettlesertype og land. Meldingene lagres hos en amerikansk nettjeneste.</p>
@@ -267,7 +283,7 @@
       <p><a class="flere" href="https://verksted.enurr.workers.dev/" target="_blank" rel="noopener">Se flere programmer</a></p>
     </div>
     <div class="knapper"><div class="tomrad"><button id="tbKnapp" title="Meld fra om feil, forslag eller ros">💬 Gi tilbakemelding</button><button id="tommel" aria-pressed="false" aria-label="Tommel opp for Sorter" title="Liker du spillet? Gi en tommel opp">👍</button><p id="tommelSvar" role="status"></p></div></div>
-    <p class="sig" id="sig">Et Enur-spill · versjon 1.7</p>
+    <p class="sig" id="sig"></p>
   </div>
 </div>
 
@@ -303,6 +319,7 @@
   </div>
 </div>
 
+<script src="sprak.js"></script>
 <script>
 'use strict';
 /* =====================================================================
@@ -313,7 +330,9 @@
    eller i en tom flaske. Maskinen blander brettene selv og løser
    hvert brett før du får det, så alle brett kan alltid løses.
    ===================================================================== */
-const VERSJON = '1.7';   // økes ved hver endring som legges ut
+const VERSJON = '2.0';   // økes ved hver endring som legges ut
+
+const ord = t;   // oversetteren fra sprak.js. Her heter den ord, for t er ofte en flaske eller et tidspunkt
 
 // ===LOGIKK START===
 // ---------- Tilfeldige tall som kan gjentas (samme frø = samme brett) ----------
@@ -534,6 +553,10 @@ let løft = [], kork = [], rist = [], bølge = [];
 let gnister = [], festPart = [];
 let vinnTid = Infinity, vinnVist = false;
 const $ = id => document.getElementById(id);
+// Tekst som kommer underveis, skrives med en funksjon, så den kan skrives om igjen når språket byttes midt i et brett
+const skrevet = {};
+const skriv = (id, f) => { skrevet[id] = f; $(id).textContent = f(); };
+const flaskeEllerBolt = () => ord(S.modus === 'flasker' ? 'flaske' : 'bolt');
 const kopi = r => r.map(t => t.slice());
 
 function startNivå(L, variant, gjenopprett) {
@@ -552,7 +575,8 @@ function startNivå(L, variant, gjenopprett) {
   gnister = []; festPart = [];
   brukTema();
   $('vinn').classList.add('skjult');
-  visMelding(tema.intro[Math.floor(Math.random() * tema.intro.length)] + (B.oppsett.pause ? ' Et rolig pustebrett 😌' : ''));
+  const hilsen = tema.intro[Math.floor(Math.random() * tema.intro.length)], pause = B.oppsett.pause;
+  visMelding(() => ord(hilsen) + (pause ? ' ' + ord('Et rolig pustebrett 😌') : ''));
   tilpass(); oppdaterKnapper(); lagre();
 }
 
@@ -561,16 +585,20 @@ function brukTema() {
   document.documentElement.style.setProperty('--tekst', tema.tekst);
   document.documentElement.style.setProperty('--knapp', tema.knapp);
   document.querySelector('meta[name=theme-color]').content = tema.bg[1];
-  $('nivaa').textContent = 'Nivå ' + B.nivå;
-  $('tema').textContent = (B.oppsett.pause ? 'Pustepause 😌 · ' : '') + tema.ikon + ' ' + tema.navn;
-  $('modusKnapp').textContent = S.modus === 'flasker' ? '🧪 Flasker' : '🔩 Muttere';
-  $('ekstra').textContent = S.modus === 'flasker' ? '➕ Flaske' : '➕ Bolt';
+  visTopp();
   startHimmel();
+}
+function visTopp() {
+  $('nivaa').textContent = ord('Nivå {0}', B.nivå);
+  $('tema').textContent = (B.oppsett.pause ? ord('Pustepause 😌') + ' · ' : '') + tema.ikon + ' ' + ord(tema.navn);
+  $('modusKnapp').textContent = ord(S.modus === 'flasker' ? '🧪 Flasker' : '🔩 Muttere');
+  $('ekstra').textContent = ord(S.modus === 'flasker' ? '➕ Flaske' : '➕ Bolt');
 }
 
 let meldingTimer = 0;
+// tekst: norsk tekst som oversettes, eller en funksjon når den er satt sammen
 function visMelding(tekst, varig) {
-  const m = $('melding'); m.style.opacity = 1; m.textContent = tekst;
+  const m = $('melding'); m.style.opacity = 1; skriv('melding', typeof tekst === 'function' ? tekst : () => ord(tekst));
   clearTimeout(meldingTimer);
   if (!varig) meldingTimer = setTimeout(() => { m.style.opacity = 0.0; }, 6000);
 }
@@ -776,7 +804,7 @@ function ferdigAnim() {
     setTimeout(() => { LYD.seier(); fest(); }, 350);
     oppdaterKnapper(); lagre();
   } else if (!nyttigeTrekk(B.rør).length) {
-    visMelding(`Ingen flere trekk. Trykk ↶ Angre, eller ➕ for en ekstra ${S.modus === 'flasker' ? 'flaske' : 'bolt'}.`, true);
+    visMelding(() => ord('Ingen flere trekk. Trykk ↶ Angre, eller ➕ for en ekstra {0}.', flaskeEllerBolt()), true);
   }
 }
 function fest() {
@@ -928,14 +956,14 @@ $('hintKnapp').onclick = () => {
   let svar = løs(B.rør, 300000, B.hist);
   if (!svar) svar = løs(B.rør, 300000);
   if (svar && svar.length) { hint = svar[0]; valgt = -1; visMelding('Prøv dette trekket 👆'); LYD.løft(); }
-  else if (svar === null) visMelding(`Brettet har låst seg. Trykk ↶ Angre noen ganger, eller ➕ for en ekstra ${S.modus === 'flasker' ? 'flaske' : 'bolt'}.`, true);
+  else if (svar === null) visMelding(() => ord('Brettet har låst seg. Trykk ↶ Angre noen ganger, eller ➕ for en ekstra {0}.', flaskeEllerBolt()), true);
   else visMelding('Jeg fant ikke et sikkert trekk så fort. Prøv å angre et par trekk.');
 };
 $('ekstra').onclick = () => {
   if (B.ekstra || B.ferdig) return; if (anim) ferdigAnim();
   B.ekstra = true; B.rør.push([]); B.hist.forEach(h => h.push([]));
   løft.push(0); kork.push(0); rist.push(-1e9); bølge.push(0);
-  tilpass(); visMelding(S.modus === 'flasker' ? 'En ekstra tom flaske. Bruk den godt!' : 'En ekstra tom bolt. Bruk den godt!');
+  tilpass(); visMelding(() => ord('En ekstra tom {0}. Bruk den godt!', flaskeEllerBolt()));
   LYD.ferdig(); oppdaterKnapper(); lagre();
 };
 function byttModus(m) {
@@ -948,9 +976,10 @@ $('modusKnapp').onclick = () => byttModus(S.modus === 'flasker' ? 'muttere' : 'f
 function visVinn() {
   vinnVist = true;
   $('vinnIkon').textContent = tema.ikon;
-  $('vinnTittel').textContent = `Nivå ${B.nivå} er sortert!`;
-  $('vinnTekst').textContent = tema.vinn[Math.floor(Math.random() * tema.vinn.length)];
-  $('vinnStat').textContent = `Du brukte ${B.trekk} trekk.` + (B.ekstra ? ' (med ekstra ' + (S.modus === 'flasker' ? 'flaske)' : 'bolt)') : '');
+  const ros = tema.vinn[Math.floor(Math.random() * tema.vinn.length)], { nivå, trekk, ekstra } = B;
+  skriv('vinnTittel', () => ord('Nivå {0} er sortert!', nivå));
+  skriv('vinnTekst', () => ord(ros));
+  skriv('vinnStat', () => ord('Du brukte {0} trekk.', trekk) + (ekstra ? ' ' + ord('(med ekstra {0})', flaskeEllerBolt()) : ''));
   $('vinn').classList.remove('skjult');
 }
 $('neste').onclick = () => { const m = M(); startNivå(m.nivå + 1, 0); };
@@ -961,18 +990,18 @@ function åpneMeny() {
   const m = M();
   $('mFlasker').className = S.modus === 'flasker' ? 'valgt' : 'sek';
   $('mMuttere').className = S.modus === 'muttere' ? 'valgt' : 'sek';
-  $('mNivaaTekst').textContent = `Du er på nivå ${m.nivå}. Høyeste nivå du har nådd: ${m.maks}.`;
+  $('mNivaaTekst').textContent = ord('Du er på nivå {0}. Høyeste nivå du har nådd: {1}.', m.nivå, m.maks);
   $('mTilbake1').disabled = m.nivå <= 1; $('mTilbake3').disabled = m.nivå <= 1; $('mFrem1').disabled = m.nivå >= m.maks;
-  $('mHerNr').textContent = m.nivå; $('mNyFra1').textContent = 'Nye brett fra nivå 1'; nyFra1Tid = 0;
-  $('mLyd').textContent = S.lyd ? '🔊 Lyd: på' : '🔇 Lyd: av';
-  $('mTegn').textContent = S.tegn ? '🔣 Tegn på fargene: på' : '🔣 Tegn på fargene: av';
+  $('mNyHer').textContent = ord('Nye brett, bli på nivå {0}', m.nivå); $('mNyFra1').textContent = ord('Nye brett fra nivå 1'); nyFra1Tid = 0;
+  $('mLyd').textContent = ord(S.lyd ? '🔊 Lyd: på' : '🔇 Lyd: av');
+  $('mTegn').textContent = ord(S.tegn ? '🔣 Tegn på fargene: på' : '🔣 Tegn på fargene: av');
   const liste = $('nivaaListe'); liste.innerHTML = '';
   for (let L = 1; L <= m.maks; L++) {
     const b = document.createElement('button'); b.textContent = L; if (L === m.nivå) b.className = 'her';
     b.onclick = () => { lukk(); startNivå(L, 0); }; liste.appendChild(b);
   }
-  $('meny').classList.remove('skjult');
-  setTimeout(() => { const h = liste.querySelector('.her'); if (h) h.scrollIntoView({ block: 'nearest' }); }, 50);
+  const nyaapnet = $('meny').classList.contains('skjult'); $('meny').classList.remove('skjult');
+  if (nyaapnet) setTimeout(() => { const h = liste.querySelector('.her'); if (h) h.scrollIntoView({ block: 'nearest' }); }, 50);
 }
 function lukk() { $('meny').classList.add('skjult'); }
 $('menyKnapp').onclick = åpneMeny;
@@ -985,7 +1014,7 @@ $('mFrem1').onclick = () => { lukk(); startNivå(Math.min(M().maks, M().nivå + 
 $('mNyttBrett').onclick = () => { lukk(); startNivå(M().nivå, M().variant + 1); };
 let nyFra1Tid = 0;
 $('mNyFra1').onclick = () => {
-  if (Date.now() - nyFra1Tid > 4000) { nyFra1Tid = Date.now(); $('mNyFra1').textContent = 'Trykk en gang til for å starte fra nivå 1'; return; }
+  if (Date.now() - nyFra1Tid > 4000) { nyFra1Tid = Date.now(); $('mNyFra1').textContent = ord('Trykk en gang til for å starte fra nivå 1'); return; }
   nyFra1Tid = 0; lukk(); S.frø = Math.floor(Math.random() * 1e9); lagret = { flasker: null, muttere: null }; startNivå(1, 0); visMelding('Helt nye brett! Du kan fortsatt velge alle nivåer du har nådd i menyen.'); };
 $('mNyHer').onclick = () => { lukk(); S.frø = Math.floor(Math.random() * 1e9); lagret = { flasker: null, muttere: null }; startNivå(M().nivå, 0); };
 $('mLyd').onclick = () => { S.lyd = !S.lyd; lagre(); åpneMeny(); };
@@ -1018,12 +1047,12 @@ async function giTommel() {
     const svar = await fetch(TOMMEL_ADRESSE, { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ program: "sorter", angre: tommelGitt }) });
     const d = await svar.json().catch(() => ({}));
-    if (!svar.ok || !d.ok) throw new Error(d.feil || "Tommelen kom ikke fram.");
+    if (!svar.ok || !d.ok) throw new Error(SPRAK === "no" && d.feil || ord("Tommelen kom ikke fram."));
     tommelGitt = !tommelGitt;
     try { if (tommelGitt) localStorage.setItem(TOMMEL_NOKKEL, "1"); else localStorage.removeItem(TOMMEL_NOKKEL); } catch (e) {}
-    visTommel(tommelGitt ? "Takk for tommelen!" : "Tommelen er tatt tilbake.");
+    visTommel(ord(tommelGitt ? "Takk for tommelen!" : "Tommelen er tatt tilbake."));
   } catch (e) {
-    visTommel(e instanceof TypeError ? "Fikk ikke kontakt. Sjekk nettet og prøv igjen." : e.message);
+    visTommel(e instanceof TypeError ? ord("Fikk ikke kontakt. Sjekk nettet og prøv igjen.") : e.message);
   } finally { tommelSender = false; }
 }
 document.addEventListener("click", e => { if (e.target.closest("#tommel")) giTommel(); });
@@ -1032,35 +1061,51 @@ visTommel("");
 const TB_ADRESSE = 'https://tilbakemelding.enurr.workers.dev/send';
 function aapneTilbake() {
   $('tbSkjema').hidden = false; $('tbTakk').hidden = true; $('tbSend').hidden = false;
-  $('tbAvbryt').textContent = 'Avbryt'; $('tbStatus').textContent = ''; $('tbStatus').className = '';
+  $('tbAvbryt').textContent = ord('Avbryt'); $('tbStatus').textContent = ''; $('tbStatus').className = '';
   $('tbSend').disabled = false; $('tbVindu').classList.remove('skjult'); $('tbTekst').focus();
 }
 $('tbKnapp').onclick = () => { lukkHjelp(); aapneTilbake(); };
 $('tbLukk').onclick = $('tbAvbryt').onclick = () => $('tbVindu').classList.add('skjult');
-$('tbTekst').oninput = () => { $('tbTeller').textContent = $('tbTekst').value.length + ' av 4000 tegn'; };
+$('tbTekst').oninput = () => { $('tbTeller').textContent = ord('{0} av 4000 tegn', $('tbTekst').value.length); };
 $('tbSend').onclick = async () => {
   const st = $('tbStatus'), tekst = $('tbTekst').value.trim(), epost = $('tbEpost').value.trim();
   st.className = 'feil';
-  if (tekst.length < 5) { st.textContent = 'Skriv litt mer før du sender.'; $('tbTekst').focus(); return; }
-  if (epost && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(epost)) { st.textContent = 'E-postadressen ser ikke riktig ut. Rett den, eller la feltet stå tomt.'; return; }
-  st.className = ''; st.textContent = 'Sender …'; $('tbSend').disabled = true;
+  if (tekst.length < 5) { st.textContent = ord('Skriv litt mer før du sender.'); $('tbTekst').focus(); return; }
+  if (epost && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(epost)) { st.textContent = ord('E-postadressen ser ikke riktig ut. Rett den, eller la feltet stå tomt.'); return; }
+  st.className = ''; st.textContent = ord('Sender …'); $('tbSend').disabled = true;
   const type = (document.querySelector('input[name="tbType"]:checked') || {}).value || 'annet';
   try {
     const svar = await fetch(TB_ADRESSE, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ program: 'Sorter', versjon: VERSJON, type, tekst, epost,
+      body: JSON.stringify({ program: 'Sorter', versjon: VERSJON, type, tekst: tekst + (SPRAK === 'sv' ? '\n\n(Skrevet i den svenske utgaven)' : ''), epost,
                              nettleser: navigator.userAgent.slice(0, 200), nettside: $('tbFelle').value }) });
     const d = await svar.json().catch(() => ({}));
-    if (!svar.ok || !d.ok) throw new Error(d.feil || 'Meldingen kom ikke fram.');
-    $('tbTekst').value = ''; $('tbEpost').value = ''; $('tbTeller').textContent = '0 av 4000 tegn';
-    $('tbSkjema').hidden = true; $('tbTakk').hidden = false; $('tbSend').hidden = true; $('tbAvbryt').textContent = 'Lukk';
+    if (!svar.ok || !d.ok) throw new Error(SPRAK === 'no' && d.feil || ord('Meldingen kom ikke fram.'));
+    $('tbTekst').value = ''; $('tbEpost').value = ''; $('tbTekst').oninput();
+    $('tbSkjema').hidden = true; $('tbTakk').hidden = false; $('tbSend').hidden = true; $('tbAvbryt').textContent = ord('Lukk');
   } catch (e) {
     st.className = 'feil';
-    st.textContent = (e instanceof TypeError ? 'Fikk ikke kontakt. Sjekk nettet og prøv igjen.' : e.message) + ' Teksten din er tatt vare på.';
+    st.textContent = (e instanceof TypeError ? ord('Fikk ikke kontakt. Sjekk nettet og prøv igjen.') : e.message) + ord(' Teksten din er tatt vare på.');
   } finally { $('tbSend').disabled = false; }
 };
 
 $('mHjelp').onclick = () => { lukk(); åpneHjelp('spill'); };
-$('sig').textContent = 'Et Enur-spill · versjon ' + VERSJON;
+
+// ---------- Språk: flaggene ----------
+function visAlt() {
+  fastTekst(); $('sig').textContent = ord('Et Enur-spill · versjon {0}', VERSJON);
+  document.querySelector('.flere').href = 'https://verksted.enurr.workers.dev/' + (SPRAK === 'sv' ? '#sv' : '');
+  document.querySelectorAll('.spr').forEach(d => d.innerHTML = [['no', 'Norsk'], ['sv', 'Svenska']].map(([l, navn]) => `<button data-sprak="${l}" lang="${l}" aria-pressed="${SPRAK === l}"><svg viewBox="0 0 22 16" aria-hidden="true">${FLAGG[l]}</svg>${navn}</button>`).join(''));
+  $('tbTekst').oninput(); visTommel('');
+  if (B) visTopp();
+  for (const id in skrevet) $(id).textContent = skrevet[id]();
+  if (!$('meny').classList.contains('skjult')) åpneMeny();
+}
+document.addEventListener('click', e => {
+  const k = e.target.closest('[data-sprak]'); if (!k) return; const gruppe = k.closest('.spr');
+  settSprak(k.dataset.sprak); visAlt(); gruppe.querySelector(`[data-sprak="${SPRAK}"]`).focus({ preventScroll: true });
+});
+addEventListener('hashchange', () => { if (sprakFraAdressen()) visAlt(); });
+
 function velgStart(m) { $('start').classList.add('skjult'); S.startVist = true; if (S.modus !== m) byttModus(m); lagre(); if (!S.hjelpVist) åpneHjelp('spill'); }
 $('velgFlasker').onclick = () => velgStart('flasker');
 $('velgMuttere').onclick = () => velgStart('muttere');
@@ -1197,6 +1242,7 @@ function løkke(t) {
 window.addEventListener('resize', () => { tilpassHimmel(); startHimmel(); tilpass(); });
 
 // ---------- Start ----------
+visAlt();
 tilpassHimmel();
 { const m = M(); startNivå(m.nivå || 1, m.variant || 0, lagret[S.modus]); }
 if (!S.startVist) $('start').classList.remove('skjult');
